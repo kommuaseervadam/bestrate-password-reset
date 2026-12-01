@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BestRate - Reset Password</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f6fb;
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .box {
+      background: white;
+      padding: 28px;
+      border-radius: 14px;
+      width: min(360px, calc(100% - 56px));
+      box-shadow: 0 4px 20px #0001;
+    }
+    h2 { color: #176b45; margin-top: 0; }
+    input, button {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 13px;
+      margin-top: 12px;
+      border-radius: 7px;
+      font-size: 15px;
+    }
+    input { border: 1px solid #bbb; }
+    button {
+      background: #176b45;
+      color: white;
+      border: 0;
+      cursor: pointer;
+    }
+    #message { margin-top: 16px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <main class="box">
+    <h2>BestRate</h2>
+    <p>Set a new password for your account.</p>
+    <form id="resetForm">
+      <input id="password" type="password"
+        placeholder="New password" minlength="8" required>
+      <input id="confirm" type="password"
+        placeholder="Confirm new password" minlength="8" required>
+      <button type="submit">Update password</button>
+    </form>
+    <p id="message" role="status"></p>
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://jtqpkhqnhtafzzntgkhu.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_tdVtX6kDqxYQE3ICAcLMKg_5shleE-Y";
+
+    const client = window.supabase.createClient(
+      SUPABASE_URL, SUPABASE_KEY
+    );
+
+    const message = document.getElementById("message");
+
+    async function initialize() {
+      const { data, error } = await client.auth.getSession();
+      if (error || !data.session) {
+        message.textContent =
+          "Open this page using the password-reset link from your email.";
+        document.getElementById("resetForm").hidden = true;
+      }
+    }
+
+    document.getElementById("resetForm").addEventListener(
+      "submit", async (event) => {
+        event.preventDefault();
+        const password = document.getElementById("password").value;
+        const confirm = document.getElementById("confirm").value;
+
+        if (password !== confirm) {
+          message.textContent = "Passwords do not match.";
+          return;
+        }
+
+        const { error } = await client.auth.updateUser({ password });
+
+        if (error) {
+          message.textContent = error.message;
+        } else {
+          message.textContent =
+            "Password updated successfully. You can now return to BestRate and sign in.";
+          document.getElementById("resetForm").hidden = true;
+        }
+      }
+    );
+
+    initialize();
+  </script>
+</body>
+</html>
