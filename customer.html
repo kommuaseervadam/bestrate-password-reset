@@ -527,7 +527,6 @@ async function loadShops(product) {
 }
 
 
-async function reserveProduct
 async function loadMyReservations() {
   if (!currentUser) {
     showAuthMessage("Please log in first.");
@@ -604,7 +603,8 @@ async function loadMyReservations() {
     container.appendChild(card);
   });
 }
-(listing, card) {
+
+async function reserveProduct(listing, card) {
   if (!currentUser) {
     showAuthMessage("Please log in before making a reservation.");
     document.querySelector(".auth-card").scrollIntoView({
@@ -624,7 +624,6 @@ async function loadMyReservations() {
   }
 
   const button = card.querySelector(".reserve");
-
   if (button.disabled) return;
 
   button.disabled = true;
@@ -648,47 +647,6 @@ async function loadMyReservations() {
       "Reservation successful! Reference: " + data +
       ". Your order is pending shop confirmation."
     );
-
-  } catch (error) {
-    showMessage("Reservation failed: " + error.message);
-    button.disabled = false;
-    button.textContent = "Reserve Now";
-  }
-}
-
-
-  const quantityInput = card.querySelector(".quantity");
-  const quantity = Number(quantityInput.value);
-
-  if (!Number.isInteger(quantity) ||
-      quantity < 1 ||
-      quantity > Number(listing.stock_quantity)) {
-    showMessage("Please enter a valid quantity within available stock.");
-    return;
-  }
-
-  const button = card.querySelector(".reserve");
-  button.disabled = true;
-  button.textContent = "Processing reservation...";
-
-  try {
-    const { data, error } = await db.rpc(
-      "create_bestrate_reservation",
-      {
-        p_listing_id: listing.id,
-        p_quantity: quantity,
-        p_customer_note: null
-      }
-    );
-
-    if (error) throw error;
-
-    showMessage(
-      "Reservation request submitted successfully! Reference: " + data +
-      ". Your reservation is pending shop confirmation."
-    );
-
-    await loadShops(selectedProduct);
 
   } catch (error) {
     showMessage("Reservation failed: " + error.message);
