@@ -141,13 +141,18 @@ footer {
         onclick="signUp()">Create Account</button>
     </div>
 
-    <div id="signed-in">
-      <p>You are logged in as:</p>
-      <strong id="customer-email"></strong>
-      <br><br>
-      <button class="secondary-button"
-        onclick="signOut()">Logout</button>
-    </div>
+   
+<div id="signed-in">
+  <p>You are logged in as:</p>
+  <strong id="customer-email"></strong>
+  <br><br>
+  <button class="auth-button"
+    onclick="loadMyReservations()">My Reservations</button>
+
+  <button class="secondary-button"
+    onclick="signOut()">Logout</button>
+</div>
+
 
     <p id="auth-message">Checking account...</p>
   </section>
@@ -172,6 +177,12 @@ footer {
     <p class="muted">Compare prices from participating shops.</p>
     <div id="shops" class="grid"></div>
   </section>
+<section id="reservations-section" hidden>
+  <button class="back" onclick="showHome()">← Back to Home</button>
+  <h2>My Reservations</h2>
+  <div id="my-reservations" class="grid"></div>
+</section>
+
 
 </main>
 
@@ -204,21 +215,21 @@ function showHome() {
   document.getElementById("home").hidden = false;
   document.getElementById("products-section").hidden = true;
   document.getElementById("shops-section").hidden = true;
-  showMessage("");
+  document.getElementById("reservations-section").hidden = true;
 }
 
 function showProducts() {
   document.getElementById("home").hidden = true;
   document.getElementById("products-section").hidden = false;
   document.getElementById("shops-section").hidden = true;
-  showMessage("");
+  document.getElementById("reservations-section").hidden = true;
 }
 
 function showShops() {
   document.getElementById("home").hidden = true;
   document.getElementById("products-section").hidden = true;
   document.getElementById("shops-section").hidden = false;
-  showMessage("");
+  document.getElementById("reservations-section").hidden = true;
 }
 
 function escapeHTML(value) {
@@ -516,7 +527,84 @@ async function loadShops(product) {
 }
 
 
-async function reserveProduct(listing, card) {
+async function reserveProduct
+async function loadMyReservations() {
+  if (!currentUser) {
+    showAuthMessage("Please log in first.");
+    return;
+  }
+
+  document.getElementById("home").hidden = true;
+  document.getElementById("products-section").hidden = true;
+  document.getElementById("shops-section").hidden = true;
+  document.getElementById("reservations-section").hidden = false;
+
+  const container = document.getElementById("my-reservations");
+  container.innerHTML = "<p>Loading your reservations...</p>";
+
+  const { data: orders, error } = await db
+    .from("reservations")
+    .select("id, product_id, provider_id, quantity, original_unit_price, bestrate_unit_price, total_amount, status, created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    container.textContent = "Could not load reservations: " + error.message;
+    return;
+  }
+
+  if (!orders.length) {
+    container.innerHTML = "<p>You have no reservations yet.</p>";
+    return;
+  }
+
+  const productIds = [...new Set(orders.map(o => o.product_id))];
+  const providerIds = [...new Set(orders.map(o => o.provider_id))];
+
+  const [productsResult, providersResult] = await Promise.all([
+    db.from("products").select("id, name").in("id", productIds),
+    db.from("providers").select("id, business_name").in("id", providerIds)
+  ]);
+
+  if (productsResult.error || providersResult.error) {
+    container.textContent = "Could not load product or shop details.";
+    return;
+  }
+
+  const productMap = new Map(
+    productsResult.data.map(p => [p.id, p.name])
+  );
+
+  const providerMap = new Map(
+    providersResult.data.map(p => [p.id, p.business_name])
+  );
+
+  container.innerHTML = "";
+
+  orders.forEach(order => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const date = new Date(order.created_at).toLocaleString("en-IN");
+
+    card.innerHTML = `
+      <div class="product-name">
+        ${escapeHTML(productMap.get(order.product_id) || "Product")}
+      </div>
+      <p class="muted">
+        Shop: ${escapeHTML(providerMap.get(order.provider_id) || "Shop")}
+      </p>
+      <p>Quantity: ${order.quantity}</p>
+      <p>Original Price: ₹${Number(order.original_unit_price).toFixed(2)}</p>
+      <p>BestRate Price: ₹${Number(order.bestrate_unit_price).toFixed(2)}</p>
+      <p><strong>Total: ₹${Number(order.total_amount).toFixed(2)}</strong></p>
+      <p>Status: <strong>${escapeHTML(order.status.toUpperCase())}</strong></p>
+      <p class="muted">Order date: ${escapeHTML(date)}</p>
+    `;
+
+    container.appendChild(card);
+  });
+}
+(listing, card) {
   if (!currentUser) {
     showAuthMessage("Please log in before making a reservation.");
     document.querySelector(".auth-card").scrollIntoView({
