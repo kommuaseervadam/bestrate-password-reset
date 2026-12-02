@@ -5,7 +5,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BestRate - Find it. Compare it. Save on it.</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -36,7 +35,7 @@ h2 { color: #123d70; }
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 14px;
 }
-.card {
+.card, .auth-card {
   background: white;
   border-radius: 12px;
   padding: 17px;
@@ -49,6 +48,7 @@ button {
   padding: 12px 15px;
   font-size: 15px;
 }
+button:disabled { opacity: .6; cursor: wait; }
 .category-button, .product-button {
   background: white;
   border: 1px solid #ddd;
@@ -73,20 +73,35 @@ button {
   color: #087443;
   margin: 12px 0;
 }
-.old-price {
-  color: #777;
-  text-decoration: line-through;
-}
-.saving {
-  color: #087443;
-  font-weight: bold;
-}
+.old-price { color: #777; text-decoration: line-through; }
+.saving { color: #087443; font-weight: bold; }
 .reserve {
   background: #123d70;
   color: white;
   width: 100%;
   margin-top: 12px;
 }
+.auth-card { margin-bottom: 22px; }
+.auth-card input {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin: 9px 0;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  font-size: 15px;
+}
+.auth-button { background: #123d70; color: white; margin: 5px 5px 5px 0; }
+.secondary-button { background: #e5edf5; color: #123d70; }
+.quantity {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+}
+#auth-message { color: #555; font-size: 14px; }
+#signed-in { display: none; }
 footer {
   text-align: center;
   padding: 25px;
@@ -97,13 +112,46 @@ footer {
 </head>
 
 <body>
-
 <header>
   <h1>BestRate</h1>
   <p>Find it. Compare it. Save on it.</p>
 </header>
 
 <main>
+
+  <section class="auth-card">
+    <h2>Customer Account</h2>
+
+    <div id="signed-out">
+      <p class="muted">Sign in or create an account to reserve products.</p>
+
+      <input id="full-name" type="text"
+        placeholder="Your full name (for new accounts)">
+
+      <input id="email" type="email"
+        placeholder="Email address">
+
+      <input id="password" type="password"
+        placeholder="Password">
+
+      <button class="auth-button" id="login-button"
+        onclick="signIn()">Login</button>
+
+      <button class="secondary-button" id="signup-button"
+        onclick="signUp()">Create Account</button>
+    </div>
+
+    <div id="signed-in">
+      <p>You are logged in as:</p>
+      <strong id="customer-email"></strong>
+      <br><br>
+      <button class="secondary-button"
+        onclick="signOut()">Logout</button>
+    </div>
+
+    <p id="auth-message">Checking account...</p>
+  </section>
+
   <div id="message">Connecting to BestRate...</div>
 
   <section id="home">
@@ -124,6 +172,7 @@ footer {
     <p class="muted">Compare prices from participating shops.</p>
     <div id="shops" class="grid"></div>
   </section>
+
 </main>
 
 <footer>
@@ -131,7 +180,6 @@ footer {
 </footer>
 
 <script>
-// Enter your Supabase Project URL and public anon/publishable key.
 const SUPABASE_URL = "https://jtqpkhqnhtafzzntgkhu.supabase.co";
 const SUPABASE_KEY = "sb_publishable_tdVtX6kDqxYQE3ICAcLMKg_5shleE-Y";
 
@@ -140,11 +188,16 @@ const db = window.supabase.createClient(
   SUPABASE_KEY
 );
 
+let currentUser = null;
 let selectedCategory = null;
 let selectedProduct = null;
 
 function showMessage(message) {
   document.getElementById("message").textContent = message;
+}
+
+function showAuthMessage(message) {
+  document.getElementById("auth-message").textContent = message;
 }
 
 function showHome() {
@@ -178,13 +231,114 @@ function escapeHTML(value) {
   })[character]);
 }
 
-async function loadCategories() {
-  if (SUPABASE_URL.startsWith("YOUR_") ||
-      SUPABASE_KEY.startsWith("YOUR_")) {
-    showMessage("Supabase connection details have not been entered yet.");
+function renderAuth() {
+  const signedIn = Boolean(currentUser);
+
+  document.getElementById("signed-out").style.display =
+    signedIn ? "none" : "block";
+
+  document.getElementById("signed-in").style.display =
+    signedIn ? "block" : "none";
+
+  if (signedIn) {
+    document.getElementById("customer-email").textContent =
+      currentUser.email || "Logged in customer";
+    showAuthMessage("Your account is ready to make reservations.");
+  } else {
+    showAuthMessage("Please log in or create an account to reserve.");
+  }
+}
+
+async function signUp() {
+  const name = document.getElementById("full-name").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if (!name || !email || !password) {
+    showAuthMessage("Please enter your name, email and password.");
     return;
   }
 
+  if (password.length < 6) {
+    showAuthMessage("Password must contain at least 6 characters.");
+    return;
+  }
+
+  const button = document.getElementById("signup-button");
+  button.disabled = true;
+  showAuthMessage("Creating your account...");
+
+  try {
+    const { data, error } = await db.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { full_name: name }
+      }
+    });
+
+    if (error) throw error;
+
+    if (data.session) {
+      currentUser = data.user;
+      renderAuth();
+      showAuthMessage("Account created successfully. You can reserve now.");
+    } else {
+      showAuthMessage(
+        "Account created. Please check your email and confirm your account before logging in."
+      );
+    }
+  } catch (error) {
+    showAuthMessage("Registration error: " + error.message);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function signIn() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if (!email || !password) {
+    showAuthMessage("Please enter your email and password.");
+    return;
+  }
+
+  const button = document.getElementById("login-button");
+  button.disabled = true;
+  showAuthMessage("Logging in...");
+
+  try {
+    const { data, error } = await db.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    currentUser = data.user;
+    renderAuth();
+    showAuthMessage("Login successful. You can now reserve products.");
+  } catch (error) {
+    showAuthMessage("Login error: " + error.message);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function signOut() {
+  const { error } = await db.auth.signOut();
+
+  if (error) {
+    showAuthMessage("Logout error: " + error.message);
+    return;
+  }
+
+  currentUser = null;
+  renderAuth();
+}
+
+async function loadCategories() {
   const { data, error } = await db
     .from("categories")
     .select("id, name")
@@ -201,14 +355,17 @@ async function loadCategories() {
   data.forEach(category => {
     const card = document.createElement("div");
     card.className = "card";
+
     card.innerHTML = `
       <button class="category-button">
         <span class="product-name">${escapeHTML(category.name)}</span>
         <div class="muted">Explore products →</div>
       </button>
     `;
+
     card.querySelector("button").onclick =
       () => loadProducts(category);
+
     container.appendChild(card);
   });
 
@@ -238,13 +395,16 @@ async function loadProducts(category) {
     return;
   }
 
-  showMessage(data.length ? "" : "No approved products in this category yet.");
+  showMessage(data.length
+    ? ""
+    : "No approved products in this category yet.");
 
   data.forEach(product => {
     const card = document.createElement("div");
     card.className = "card";
 
-    const photo = product.image_url
+    const photo = product.image_url &&
+      /^https:\/\//i.test(product.image_url)
       ? `<img src="${escapeHTML(product.image_url)}"
           alt="" style="width:100%;height:130px;object-fit:contain">`
       : "";
@@ -335,9 +495,17 @@ async function loadShops(product) {
       <div class="saving">
         You save ₹${saving.toFixed(2)}
       </div>
-      <div class="muted">Stock: ${listing.stock_quantity}</div>
-      <button class="reserve">Reservation coming soon</button>
+      <div class="muted">Available stock: ${listing.stock_quantity}</div>
+
+      <label class="muted" for="qty-${listing.id}">Quantity</label>
+      <input class="quantity" id="qty-${listing.id}"
+        type="number" min="1" max="${listing.stock_quantity}" value="1">
+
+      <button class="reserve">Reserve Now</button>
     `;
+
+    card.querySelector(".reserve").onclick =
+      () => reserveProduct(listing, card);
 
     container.appendChild(card);
   });
@@ -347,8 +515,74 @@ async function loadShops(product) {
     : "No verified shops currently have this product available.");
 }
 
-loadCategories();
-</script>
+async function reserveProduct(listing, card) {
+  if (!currentUser) {
+    showAuthMessage("Please log in before making a reservation.");
+    document.querySelector(".auth-card").scrollIntoView({
+      behavior: "smooth"
+    });
+    return;
+  }
 
+  const quantityInput = card.querySelector(".quantity");
+  const quantity = Number(quantityInput.value);
+
+  if (!Number.isInteger(quantity) ||
+      quantity < 1 ||
+      quantity > Number(listing.stock_quantity)) {
+    showMessage("Please enter a valid quantity within available stock.");
+    return;
+  }
+
+  const button = card.querySelector(".reserve");
+  button.disabled = true;
+  button.textContent = "Processing reservation...";
+
+  try {
+    const { data, error } = await db.rpc(
+      "create_bestrate_reservation",
+      {
+        p_listing_id: listing.id,
+        p_quantity: quantity,
+        p_customer_note: null
+      }
+    );
+
+    if (error) throw error;
+
+    showMessage(
+      "Reservation request submitted successfully! Reference: " + data +
+      ". Your reservation is pending shop confirmation."
+    );
+
+    await loadShops(selectedProduct);
+
+  } catch (error) {
+    showMessage("Reservation failed: " + error.message);
+    button.disabled = false;
+    button.textContent = "Reserve Now";
+  }
+}
+
+async function initializeApp() {
+  const { data, error } = await db.auth.getSession();
+
+  if (error) {
+    showAuthMessage("Could not check login: " + error.message);
+  } else {
+    currentUser = data.session?.user || null;
+    renderAuth();
+  }
+
+  db.auth.onAuthStateChange((_event, session) => {
+    currentUser = session?.user || null;
+    renderAuth();
+  });
+
+  await loadCategories();
+}
+
+initializeApp();
+</script>
 </body>
 </html>
