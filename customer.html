@@ -1,0 +1,354 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BestRate - Find it. Compare it. Save on it.</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f5f7fa;
+  color: #222;
+}
+header {
+  background: #123d70;
+  color: white;
+  padding: 22px 16px;
+  text-align: center;
+}
+header h1 { margin: 0; font-size: 30px; }
+header p { margin: 8px 0 0; }
+main {
+  max-width: 950px;
+  margin: auto;
+  padding: 20px 15px;
+}
+h2 { color: #123d70; }
+#message { color: #555; margin: 15px 0; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+}
+.card {
+  background: white;
+  border-radius: 12px;
+  padding: 17px;
+  box-shadow: 0 2px 8px #00000012;
+}
+button {
+  cursor: pointer;
+  border: 0;
+  border-radius: 8px;
+  padding: 12px 15px;
+  font-size: 15px;
+}
+.category-button, .product-button {
+  background: white;
+  border: 1px solid #ddd;
+  text-align: left;
+  width: 100%;
+  min-height: 75px;
+}
+.category-button:hover, .product-button:hover {
+  border-color: #1769aa;
+  background: #f0f7ff;
+}
+.product-name { font-weight: bold; font-size: 17px; }
+.muted { color: #777; font-size: 14px; margin-top: 7px; }
+.back {
+  background: #e5edf5;
+  color: #123d70;
+  margin-bottom: 15px;
+}
+.shop-price {
+  font-size: 23px;
+  font-weight: bold;
+  color: #087443;
+  margin: 12px 0;
+}
+.old-price {
+  color: #777;
+  text-decoration: line-through;
+}
+.saving {
+  color: #087443;
+  font-weight: bold;
+}
+.reserve {
+  background: #123d70;
+  color: white;
+  width: 100%;
+  margin-top: 12px;
+}
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #777;
+  font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>BestRate</h1>
+  <p>Find it. Compare it. Save on it.</p>
+</header>
+
+<main>
+  <div id="message">Connecting to BestRate...</div>
+
+  <section id="home">
+    <h2>Shop by Category</h2>
+    <div id="categories" class="grid"></div>
+  </section>
+
+  <section id="products-section" hidden>
+    <button class="back" onclick="showHome()">← Categories</button>
+    <h2 id="category-heading">Products</h2>
+    <p class="muted">Choose a product to compare shop prices.</p>
+    <div id="products" class="grid"></div>
+  </section>
+
+  <section id="shops-section" hidden>
+    <button class="back" onclick="showProducts()">← Products</button>
+    <h2 id="product-heading">Available Shops</h2>
+    <p class="muted">Compare prices from participating shops.</p>
+    <div id="shops" class="grid"></div>
+  </section>
+</main>
+
+<footer>
+  BestRate | Hyderabad local shop price comparison
+</footer>
+
+<script>
+// Enter your Supabase Project URL and public anon/publishable key.
+const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_KEY = "YOUR_SUPABASE_ANON_KEY";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let selectedCategory = null;
+let selectedProduct = null;
+
+function showMessage(message) {
+  document.getElementById("message").textContent = message;
+}
+
+function showHome() {
+  document.getElementById("home").hidden = false;
+  document.getElementById("products-section").hidden = true;
+  document.getElementById("shops-section").hidden = true;
+  showMessage("");
+}
+
+function showProducts() {
+  document.getElementById("home").hidden = true;
+  document.getElementById("products-section").hidden = false;
+  document.getElementById("shops-section").hidden = true;
+  showMessage("");
+}
+
+function showShops() {
+  document.getElementById("home").hidden = true;
+  document.getElementById("products-section").hidden = true;
+  document.getElementById("shops-section").hidden = false;
+  showMessage("");
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
+}
+
+async function loadCategories() {
+  if (SUPABASE_URL.startsWith("YOUR_") ||
+      SUPABASE_KEY.startsWith("YOUR_")) {
+    showMessage("Supabase connection details have not been entered yet.");
+    return;
+  }
+
+  const { data, error } = await db
+    .from("categories")
+    .select("id, name")
+    .order("name");
+
+  if (error) {
+    showMessage("Could not load categories: " + error.message);
+    return;
+  }
+
+  const container = document.getElementById("categories");
+  container.innerHTML = "";
+
+  data.forEach(category => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <button class="category-button">
+        <span class="product-name">${escapeHTML(category.name)}</span>
+        <div class="muted">Explore products →</div>
+      </button>
+    `;
+    card.querySelector("button").onclick =
+      () => loadProducts(category);
+    container.appendChild(card);
+  });
+
+  showMessage(data.length ? "" : "No categories are available yet.");
+}
+
+async function loadProducts(category) {
+  selectedCategory = category;
+  showProducts();
+
+  document.getElementById("category-heading").textContent =
+    category.name;
+
+  const container = document.getElementById("products");
+  container.innerHTML = "";
+  showMessage("Loading products...");
+
+  const { data, error } = await db
+    .from("products")
+    .select("id, name, brand, description, image_url")
+    .eq("category_id", category.id)
+    .eq("approval_status", "approved")
+    .order("name");
+
+  if (error) {
+    showMessage("Could not load products: " + error.message);
+    return;
+  }
+
+  showMessage(data.length ? "" : "No approved products in this category yet.");
+
+  data.forEach(product => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const photo = product.image_url
+      ? `<img src="${escapeHTML(product.image_url)}"
+          alt="" style="width:100%;height:130px;object-fit:contain">`
+      : "";
+
+    card.innerHTML = `
+      ${photo}
+      <button class="product-button">
+        <div class="product-name">${escapeHTML(product.name)}</div>
+        <div class="muted">${escapeHTML(product.brand || "")}</div>
+        <div class="muted">View shops and prices →</div>
+      </button>
+    `;
+
+    card.querySelector("button").onclick =
+      () => loadShops(product);
+
+    container.appendChild(card);
+  });
+}
+
+async function loadShops(product) {
+  selectedProduct = product;
+  showShops();
+
+  document.getElementById("product-heading").textContent =
+    product.name;
+
+  const container = document.getElementById("shops");
+  container.innerHTML = "";
+  showMessage("Comparing shop prices...");
+
+  const { data: listings, error } = await db
+    .from("provider_listings")
+    .select("id, provider_id, original_price, bestrate_price, stock_quantity, is_available")
+    .eq("product_id", product.id)
+    .eq("is_available", true)
+    .gt("stock_quantity", 0)
+    .order("bestrate_price");
+
+  if (error) {
+    showMessage("Could not load shop prices: " + error.message);
+    return;
+  }
+
+  if (!listings.length) {
+    showMessage("No shops currently have this product available.");
+    return;
+  }
+
+  const providerIds = [...new Set(
+    listings.map(item => item.provider_id)
+  )];
+
+  const { data: providers, error: providerError } = await db
+    .from("providers")
+    .select("id, business_name, area, address")
+    .in("id", providerIds)
+    .eq("verification_status", "verified");
+
+  if (providerError) {
+    showMessage("Could not load shop details: " + providerError.message);
+    return;
+  }
+
+  const providerMap = new Map(
+    providers.map(provider => [provider.id, provider])
+  );
+
+  const availableListings = listings.filter(
+    item => providerMap.has(item.provider_id)
+  );
+
+  availableListings.forEach(listing => {
+    const provider = providerMap.get(listing.provider_id);
+    const saving = Number(listing.original_price) -
+                   Number(listing.bestrate_price);
+
+    const card = document.createElement("div");
+    card.className = "card";
+
+    card.innerHTML = `
+      <div class="product-name">${escapeHTML(provider.business_name)}</div>
+      <div class="muted">${escapeHTML(provider.area || provider.address || "")}</div>
+      <div class="muted">Original Price</div>
+      <div class="old-price">₹${Number(listing.original_price).toFixed(2)}</div>
+      <div class="muted">BestRate Price</div>
+      <div class="shop-price">₹${Number(listing.bestrate_price).toFixed(2)}</div>
+      <div class="saving">
+        You save ₹${saving.toFixed(2)}
+      </div>
+      <div class="muted">Stock: ${listing.stock_quantity}</div>
+      <button class="reserve">Reservation coming soon</button>
+    `;
+
+    container.appendChild(card);
+  });
+
+  showMessage(availableListings.length
+    ? "Prices sorted from lowest to highest."
+    : "No verified shops currently have this product available.");
+}
+
+loadCategories();
+</script>
+
+</body>
+</html>
