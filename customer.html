@@ -597,10 +597,63 @@ async function loadMyReservations() {
       <p><strong>Total: ₹${Number(order.total_amount).toFixed(2)}</strong></p>
       <p>Status: <strong>${escapeHTML(order.status.toUpperCase())}</strong></p>
       <p class="muted">Order date: ${escapeHTML(date)}</p>
+
+      ${
+        order.status === "pending"
+          ? '<button class="secondary-button cancel-reservation">Cancel Reservation</button>'
+          : ''
+      }
     `;
+
+    const cancelButton = card.querySelector(".cancel-reservation");
+
+    if (cancelButton) {
+      cancelButton.addEventListener("click", () => {
+        cancelReservation(order.id, cancelButton);
+      });
+    }
 
     container.appendChild(card);
   });
+}
+
+async function cancelReservation(orderId, button) {
+  if (!currentUser) {
+    showAuthMessage("Please log in first.");
+    return;
+  }
+
+  if (!confirm("Are you sure you want to cancel this reservation?")) {
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Cancelling...";
+
+  const { data, error } = await db
+    .from("reservations")
+    .update({ status: "cancelled" })
+    .eq("id", orderId)
+    .eq("customer_id", currentUser.id)
+    .eq("status", "pending")
+    .select("id")
+    .maybeSingle();
+
+  if (error) {
+    showMessage("Cancellation failed: " + error.message);
+    button.disabled = false;
+    button.textContent = "Cancel Reservation";
+    return;
+  }
+
+  if (!data) {
+    showMessage("Reservation could not be cancelled. Please refresh and check its status.");
+    await loadMyReservations();
+    return;
+  }
+
+  showMessage("Reservation cancelled successfully!");
+  await loadMyReservations();
 }
 
 async function reserveProduct(listing, card) {
