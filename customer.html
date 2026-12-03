@@ -140,8 +140,6 @@ footer {
   font-size: 13px;
 }
 
-/* Reservation status styles */
-
 .reservation-card {
   border-left: 4px solid #b8c2ce;
 }
@@ -155,37 +153,14 @@ footer {
   letter-spacing: .3px;
 }
 
-.status-pending {
-  background: #fff2d6;
-  color: #895900;
-}
-
-.status-confirmed {
-  background: #e1efff;
-  color: #14518c;
-}
-
-.status-collected {
-  background: #dff4e7;
-  color: #176b45;
-}
-
-.status-rejected {
-  background: #fde5e5;
-  color: #a32626;
-}
-
-.status-cancelled {
+.status-pending { background: #fff2d6; color: #895900; }
+.status-confirmed { background: #e1efff; color: #14518c; }
+.status-collected { background: #dff4e7; color: #176b45; }
+.status-rejected { background: #fde5e5; color: #a32626; }
+.status-cancelled, .status-unknown {
   background: #eeeeee;
   color: #555;
 }
-
-.status-unknown {
-  background: #eeeeee;
-  color: #555;
-}
-
-/* Updated reservation timeline */
 
 .progress-section {
   margin-top: 18px;
@@ -218,13 +193,8 @@ footer {
   margin-top: 3px;
 }
 
-.progress-content {
-  flex: 1;
-}
-
-.progress-label {
-  font-weight: bold;
-}
+.progress-content { flex: 1; }
+.progress-label { font-weight: bold; }
 
 .progress-time {
   display: block;
@@ -234,13 +204,8 @@ footer {
   font-weight: normal;
 }
 
-.progress-step.completed {
-  color: #176b45;
-}
-
-.progress-step.completed .progress-dot {
-  background: #176b45;
-}
+.progress-step.completed { color: #176b45; }
+.progress-step.completed .progress-dot { background: #176b45; }
 
 .progress-step.current {
   color: #14518c;
@@ -252,9 +217,7 @@ footer {
   box-shadow: 0 0 0 4px #dcecff;
 }
 
-.progress-step.future {
-  color: #999;
-}
+.progress-step.future { color: #999; }
 
 .status-message {
   font-size: 14px;
@@ -262,9 +225,7 @@ footer {
   color: #555;
 }
 
-.cancel-reservation {
-  margin-top: 12px;
-}
+.cancel-reservation { margin-top: 12px; }
 </style>
 </head>
 
@@ -352,10 +313,7 @@ footer {
 const SUPABASE_URL = "https://jtqpkhqnhtafzzntgkhu.supabase.co";
 const SUPABASE_KEY = "sb_publishable_tdVtX6kDqxYQE3ICAcLMKg_5shleE-Y";
 
-const db = supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let currentUser = null;
 let selectedCategory = null;
@@ -454,9 +412,7 @@ async function signUp() {
     const { data, error } = await db.auth.signUp({
       email,
       password,
-      options: {
-        data: { full_name: name }
-      }
+      options: { data: { full_name: name } }
     });
 
     if (error) throw error;
@@ -546,9 +502,7 @@ async function loadCategories() {
       </button>
     `;
 
-    card.querySelector("button").onclick =
-      () => loadProducts(category);
-
+    card.querySelector("button").onclick = () => loadProducts(category);
     container.appendChild(card);
   });
 
@@ -559,8 +513,7 @@ async function loadProducts(category) {
   selectedCategory = category;
   showProducts();
 
-  document.getElementById("category-heading").textContent =
-    category.name;
+  document.getElementById("category-heading").textContent = category.name;
 
   const container = document.getElementById("products");
   container.innerHTML = "";
@@ -601,9 +554,7 @@ async function loadProducts(category) {
       </button>
     `;
 
-    card.querySelector("button").onclick =
-      () => loadShops(product);
-
+    card.querySelector("button").onclick = () => loadShops(product);
     container.appendChild(card);
   });
 }
@@ -612,8 +563,7 @@ async function loadShops(product) {
   selectedProduct = product;
   showShops();
 
-  document.getElementById("product-heading").textContent =
-    product.name;
+  document.getElementById("product-heading").textContent = product.name;
 
   const container = document.getElementById("shops");
   container.innerHTML = "";
@@ -637,9 +587,7 @@ async function loadShops(product) {
     return;
   }
 
-  const providerIds = [...new Set(
-    listings.map(item => item.provider_id)
-  )];
+  const providerIds = [...new Set(listings.map(item => item.provider_id))];
 
   const { data: providers, error: providerError } = await db
     .from("providers")
@@ -676,9 +624,7 @@ async function loadShops(product) {
       <div class="old-price">₹${Number(listing.original_price).toFixed(2)}</div>
       <div class="muted">BestRate Price</div>
       <div class="shop-price">₹${Number(listing.bestrate_price).toFixed(2)}</div>
-      <div class="saving">
-        You save ₹${saving.toFixed(2)}
-      </div>
+      <div class="saving">You save ₹${saving.toFixed(2)}</div>
       <div class="muted">Available stock: ${listing.stock_quantity}</div>
 
       <label class="muted" for="qty-${listing.id}">Quantity</label>
@@ -739,17 +685,15 @@ function getStatusDetails(status) {
   };
 }
 
-/* Updated timeline: displays every step for every reservation status */
+/* Timeline with actual database timestamps */
 
-function createProgressHTML(status, createdAt) {
+function createProgressHTML(status, createdAt, confirmedAt, collectedAt, rejectedAt, cancelledAt) {
   const normalized = String(status || "").toLowerCase();
-
-  const placedTime = formatDateTime(createdAt);
 
   const stages = [
     {
       label: "Reservation placed",
-      time: placedTime,
+      time: formatDateTime(createdAt),
       completed: true
     }
   ];
@@ -771,7 +715,7 @@ function createProgressHTML(status, createdAt) {
     stages.push(
       {
         label: "Shop confirmed",
-        time: "Time not recorded",
+        time: formatDateTime(confirmedAt),
         completed: true
       },
       {
@@ -784,25 +728,25 @@ function createProgressHTML(status, createdAt) {
     stages.push(
       {
         label: "Shop confirmed",
-        time: "Time not recorded",
+        time: formatDateTime(confirmedAt),
         completed: true
       },
       {
         label: "Product collected",
-        time: "Time not recorded",
+        time: formatDateTime(collectedAt),
         completed: true
       }
     );
   } else if (normalized === "cancelled") {
     stages.push({
       label: "Reservation cancelled",
-      time: "Time not recorded",
+      time: formatDateTime(cancelledAt),
       completed: true
     });
   } else if (normalized === "rejected") {
     stages.push({
       label: "Reservation rejected by shop",
-      time: "Time not recorded",
+      time: formatDateTime(rejectedAt),
       completed: true
     });
   } else {
@@ -830,12 +774,8 @@ function createProgressHTML(status, createdAt) {
           <div class="progress-step ${className}">
             <span class="progress-dot"></span>
             <div class="progress-content">
-              <div class="progress-label">
-                ${escapeHTML(stage.label)}
-              </div>
-              <span class="progress-time">
-                ${escapeHTML(stage.time)}
-              </span>
+              <div class="progress-label">${escapeHTML(stage.label)}</div>
+              <span class="progress-time">${escapeHTML(stage.time)}</span>
             </div>
           </div>
         `;
@@ -860,7 +800,7 @@ async function loadMyReservations() {
 
   const { data: orders, error } = await db
     .from("reservations")
-    .select("id, product_id, provider_id, quantity, original_unit_price, bestrate_unit_price, total_amount, status, created_at")
+    .select("id, product_id, provider_id, quantity, original_unit_price, bestrate_unit_price, total_amount, status, created_at, confirmed_at, collected_at, rejected_at, cancelled_at")
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -944,7 +884,14 @@ async function loadMyReservations() {
         ${escapeHTML(statusInfo.message)}
       </p>
 
-      ${createProgressHTML(normalizedStatus, order.created_at)}
+      ${createProgressHTML(
+        normalizedStatus,
+        order.created_at,
+        order.confirmed_at,
+        order.collected_at,
+        order.rejected_at,
+        order.cancelled_at
+      )}
 
       ${
         normalizedStatus === "pending"
