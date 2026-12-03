@@ -37,6 +37,19 @@ h2 { color: #123d70; }
 
 #message { color: #555; margin: 15px 0; }
 
+.search-panel { margin-bottom: 18px; }
+.search-row { display: flex; gap: 8px; align-items: stretch; }
+.search-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid #cbd3dc;
+  border-radius: 8px;
+  font-size: 16px;
+}
+.search-button { background: #123d70; color: white; white-space: nowrap; }
+#search-message { min-height: 18px; }
+
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -278,12 +291,25 @@ footer {
   <div id="message">Connecting to BestRate...</div>
 
   <section id="home">
+    <div class="card search-panel">
+      <h2>Find a Product</h2>
+      <div class="search-row">
+        <input id="product-search" type="search"
+          placeholder="Search by product, brand or pack size..."
+          aria-label="Search products"
+          onkeydown="if(event.key === 'Enter') searchProducts()">
+        <button class="search-button" type="button" onclick="searchProducts()">Search</button>
+      </div>
+      <p class="muted">Search directly without browsing categories.</p>
+      <p id="search-message" class="muted"></p>
+    </div>
+
     <h2>Shop by Category</h2>
     <div id="categories" class="grid"></div>
   </section>
 
   <section id="products-section" hidden>
-    <button class="back" onclick="showHome()">← Categories</button>
+    <button class="back" onclick="showHome()">← Home</button>
     <h2 id="category-heading">Products</h2>
     <p class="muted">Choose a product to compare shop prices.</p>
     <div id="products" class="grid"></div>
@@ -521,7 +547,7 @@ async function loadProducts(category) {
 
   const { data, error } = await db
     .from("products")
-    .select("id, name, brand, description, image_url")
+    .select("id, name, brand, model, description, image_url")
     .eq("category_id", category.id)
     .eq("approval_status", "approved")
     .order("name");
@@ -550,6 +576,7 @@ async function loadProducts(category) {
       <button class="product-button">
         <div class="product-name">${escapeHTML(product.name)}</div>
         <div class="muted">${escapeHTML(product.brand || "")}</div>
+        <div class="muted">${escapeHTML(product.model || "")}</div>
         <div class="muted">View shops and prices →</div>
       </button>
     `;
@@ -557,6 +584,109 @@ async function loadProducts(category) {
     card.querySelector("button").onclick = () => loadShops(product);
     container.appendChild(card);
   });
+}
+
+
+async function searchProducts() {
+  const input = document.getElementById("product-search");
+  const searchMessage = document.getElementById("search-message");
+  const rawTerm = input.value.trim();
+
+  // Remove PostgREST wildcard/list characters so the search stays predictable.
+  const term = rawTerm.replace(/[%_,]/g, " ").replace(/\s+/g, " ").trim();
+
+  if (term.length < 2) {
+    searchMessage.textContent = "Please enter at least 2 characters to search.";
+    input.focus();
+    return;
+  }
+
+  showProducts();
+  document.getElementById("category-heading").textContent =
+    'Search results for "' + term + '"';
+
+  const container = document.getElementById("products");
+  container.innerHTML = "";
+  searchMessage.textContent = "";
+  showMessage("Searching approved products...");
+
+  const pattern = "%" + term + "%";
+
+  // Search the three product fields separately, then combine duplicate matches.
+  const [nameResult, brandResult, modelResult] = await Promise.all([
+    db.from("products")
+      .select("id, name, brand, model, description, image_url, category_id")
+      .eq("approval_status", "approved")
+      .ilike("name", pattern)
+      .order("name")
+      .limit(30),
+
+    db.from("products")
+      .select("id, name, brand, model, description, image_url, category_id")
+      .eq("approval_status", "approved")
+      .ilike("brand", pattern)
+      .order("name")
+      .limit(30),
+
+    db.from("products")
+      .select("id, name, brand, model, description, image_url, category_id")
+      .eq("approval_status", "approved")
+      .ilike("model", pattern)
+      .order("name")
+      .limit(30)
+  ]);
+
+  const failedResult = [nameResult, brandResult, modelResult]
+    .find(result => result.error);
+
+  if (failedResult) {
+    showMessage("Search failed: " + failedResult.error.message);
+    return;
+  }
+
+  const uniqueProducts = new Map();
+  [nameResult, brandResult, modelResult].forEach(result => {
+    (result.data || []).forEach(product => uniqueProducts.set(product.id, product));
+  });
+
+  const matches = [...uniqueProducts.values()].sort((a, b) =>
+    String(a.name || "").localeCompare(String(b.name || ""))
+  );
+
+  if (!matches.length) {
+    showMessage('No approved products found for "' + term + '". Try another product name or brand.');
+    return;
+  }
+
+  matches.forEach(product => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const photo = product.image_url &&
+      /^https:\/\//i.test(product.image_url)
+      ? `<img src="${escapeHTML(product.image_url)}"
+          alt="" style="width:100%;height:130px;object-fit:contain">`
+      : "";
+
+    card.innerHTML = `
+      ${photo}
+      <button class="product-button">
+        <div class="product-name">${escapeHTML(product.name)}</div>
+        <div class="muted">${escapeHTML(product.brand || "")}</div>
+        <div class="muted">${escapeHTML(product.model || "")}</div>
+        <div class="muted">View all shops and prices →</div>
+      </button>
+    `;
+
+    card.querySelector("button").onclick = () => loadShops(product);
+    container.appendChild(card);
+  });
+
+  showMessage(
+    matches.length + (matches.length === 1
+      ? ' matching product found. Select it to compare shops.'
+      : ' matching products found. Select one to compare shops.')
+  );
 }
 
 async function loadShops(product) {
