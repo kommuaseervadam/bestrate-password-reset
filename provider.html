@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,121 +8,32 @@
 
 <style>
 * { box-sizing: border-box; }
-
-body {
-  font-family: Arial, sans-serif;
-  background: #f4f6f9;
-  margin: 0;
-  padding: 20px;
-  color: #222;
-}
-
+body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; color: #222; }
 .container { max-width: 850px; margin: auto; }
-
-.card {
-  background: white;
-  padding: 20px;
-  margin: 15px 0;
-  border-radius: 10px;
-  box-shadow: 0 2px 8px #0001;
-}
-
-h1 { color: #176b45; }
-h2 { color: #176b45; }
-
-input, select, textarea {
-  width: 100%;
-  padding: 12px;
-  margin: 8px 0;
-  box-sizing: border-box;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  font-size: 15px;
-  font-family: Arial, sans-serif;
-}
-
+.card { background: white; padding: 20px; margin: 15px 0; border-radius: 10px; box-shadow: 0 2px 8px #0001; }
+h1, h2 { color: #176b45; }
+input, select, textarea { width: 100%; padding: 12px; margin: 8px 0; box-sizing: border-box; border: 1px solid #ccc; border-radius: 6px; font-size: 15px; font-family: Arial, sans-serif; }
 textarea { min-height: 75px; resize: vertical; }
-
-button {
-  padding: 11px 16px;
-  border: 0;
-  border-radius: 6px;
-  background: #176b45;
-  color: white;
-  cursor: pointer;
-  margin: 5px;
-}
-
+button { padding: 11px 16px; border: 0; border-radius: 6px; background: #176b45; color: white; cursor: pointer; margin: 5px; }
 button:disabled { opacity: 0.5; cursor: not-allowed; }
-
 .secondary { background: #555; }
 .collected { background: #1769aa; }
 .message { margin: 12px 0; font-weight: bold; }
 .muted { color: #666; font-size: 14px; }
 .success-message { color: #176b45; }
 .error-message { color: #b3261e; }
-
-.form-label {
-  display: block;
-  margin-top: 12px;
-  font-weight: bold;
-  font-size: 14px;
-}
-
-.product-item {
-  border: 1px solid #ddd;
-  padding: 14px;
-  border-radius: 8px;
-  margin: 12px 0;
-}
-
-.status {
-  display: inline-block;
-  padding: 5px 10px;
-  border-radius: 15px;
-  font-size: 12px;
-  font-weight: bold;
-  background: #fff2d6;
-  color: #895900;
-}
-
-.status-approved {
-  background: #dff4e7;
-  color: #176b45;
-}
-
-.product-photo {
-  width: 100%;
-  max-width: 130px;
-  height: 110px;
-  object-fit: contain;
-  display: block;
-  margin: 10px 0;
-}
-
-.section-button {
-  width: 100%;
-  text-align: left;
-  background: #e9f2ec;
-  color: #176b45;
-  font-weight: bold;
-  margin: 8px 0;
-}
-
-.small-note {
-  background: #f4f6f9;
-  padding: 12px;
-  border-radius: 7px;
-  font-size: 13px;
-  color: #555;
-  line-height: 1.5;
-}
+.form-label { display: block; margin-top: 12px; font-weight: bold; font-size: 14px; }
+.product-item { border: 1px solid #ddd; padding: 14px; border-radius: 8px; margin: 12px 0; }
+.status { display: inline-block; padding: 5px 10px; border-radius: 15px; font-size: 12px; font-weight: bold; background: #fff2d6; color: #895900; }
+.status-approved { background: #dff4e7; color: #176b45; }
+.product-photo { width: 100%; max-width: 130px; height: 110px; object-fit: contain; display: block; margin: 10px 0; }
+.section-button { width: 100%; text-align: left; background: #e9f2ec; color: #176b45; font-weight: bold; margin: 8px 0; }
+.small-note { background: #f4f6f9; padding: 12px; border-radius: 7px; font-size: 13px; color: #555; line-height: 1.5; }
 </style>
 </head>
 
 <body>
 <div class="container">
-
 <h1>BestRate Shop Owner Dashboard</h1>
 <p class="muted">Manage your shop, products and customer reservations.</p>
 
@@ -136,47 +46,34 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 </div>
 
 <div id="dashboard" hidden>
-
   <div class="card">
     <h2>My Shop</h2>
     <div id="shop-details">Loading shop details...</div>
     <button class="secondary" onclick="logout()">Logout</button>
   </div>
 
-  <!-- PRODUCT MANAGEMENT -->
   <div class="card">
     <h2>My Products</h2>
-    <p class="muted">
-      Add products to BestRate and manage your shop prices and stock.
-    </p>
-
+    <p class="muted">Add products to BestRate and manage your shop prices and stock.</p>
     <div id="product-access-message" class="message"></div>
 
     <form id="product-form" onsubmit="submitProduct(event)">
-
       <label class="form-label" for="category">Product Category</label>
-      <select id="category" required>
-        <option value="">Loading categories...</option>
-      </select>
+      <select id="category" required><option value="">Loading categories...</option></select>
 
       <label class="form-label" for="product-name">Product Name</label>
-      <input id="product-name" type="text"
-        placeholder="Example: Iodised Salt 1 kg" required>
+      <input id="product-name" type="text" placeholder="Example: Iodised Salt 1 kg" required>
 
       <label class="form-label" for="brand">Brand</label>
-      <input id="brand" type="text"
-        placeholder="Example: Tata Salt">
+      <input id="brand" type="text" placeholder="Example: Tata Salt">
 
       <label class="form-label" for="model">Model / Pack Size</label>
-      <input id="model" type="text"
-        placeholder="Example: 1 kg">
+      <input id="model" type="text" placeholder="Example: 1 kg">
 
       <label class="form-label" for="description">Description</label>
-      <textarea id="description"
-        placeholder="Optional product details"></textarea>
+      <textarea id="description" placeholder="Optional product details"></textarea>
 
       <hr>
-
       <p><strong>Shop Price and Stock</strong></p>
       <p class="small-note">
         If this is a new product, it must first be approved by BestRate Admin.
@@ -184,40 +81,28 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
       </p>
 
       <label class="form-label" for="original-price">Original Price (₹)</label>
-      <input id="original-price" type="number"
-        min="0.01" step="0.01" placeholder="Original shop price" required>
+      <input id="original-price" type="number" min="0.01" step="0.01" placeholder="Original shop price" required>
 
       <label class="form-label" for="bestrate-price">BestRate Price (₹)</label>
-      <input id="bestrate-price" type="number"
-        min="0.01" step="0.01" placeholder="Your BestRate offer price" required>
+      <input id="bestrate-price" type="number" min="0.01" step="0.01" placeholder="Your BestRate offer price" required>
 
       <label class="form-label" for="stock">Available Stock Quantity</label>
-      <input id="stock" type="number"
-        min="0" step="1" placeholder="Available quantity" required>
+      <input id="stock" type="number" min="0" step="1" placeholder="Available quantity" required>
 
-      <button type="submit" id="submit-product-button">
-        Add Product
-      </button>
-
+      <button type="submit" id="submit-product-button">Add Product</button>
     </form>
 
     <p id="product-message" class="message"></p>
-
     <hr>
-
     <h3>My Pending Products</h3>
-    <button class="secondary" onclick="loadMyProducts()">
-      Refresh Product Status
-    </button>
+    <button class="secondary" onclick="loadMyProducts()">Refresh Product Status</button>
     <div id="my-products">Loading products...</div>
   </div>
 
-  <!-- CUSTOMER RESERVATIONS -->
   <div class="card">
     <h2>Customer Reservations</h2>
     <div id="reservations">Loading reservations...</div>
   </div>
-
 </div>
 </div>
 
@@ -233,11 +118,7 @@ let shopIsVerified = false;
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[char]);
 }
 
@@ -258,11 +139,7 @@ async function login() {
   }
 
   message.textContent = "Logging in...";
-
-  const { data, error } = await db.auth.signInWithPassword({
-    email,
-    password
-  });
+  const { data, error } = await db.auth.signInWithPassword({ email, password });
 
   if (error) {
     message.textContent = error.message;
@@ -276,12 +153,9 @@ async function login() {
 async function loadDashboard() {
   document.getElementById("login-section").hidden = true;
   document.getElementById("dashboard").hidden = false;
-
   await loadShopDetails();
-
   await loadCategories();
   await loadMyProducts();
-
   await loadReservations();
 }
 
@@ -322,8 +196,7 @@ async function loadShopDetails() {
   const form = document.getElementById("product-form");
 
   if (!shopIsVerified) {
-    accessMessage.textContent =
-      "Your shop must be verified by BestRate Admin before you can add products or shop listings.";
+    accessMessage.textContent = "Your shop must be verified by BestRate Admin before you can add products or shop listings.";
     accessMessage.className = "message error-message";
     form.hidden = true;
   } else {
@@ -333,15 +206,9 @@ async function loadShopDetails() {
   }
 }
 
-/* LOAD CATEGORIES */
-
 async function loadCategories() {
   const select = document.getElementById("category");
-
-  const { data, error } = await db
-    .from("categories")
-    .select("id, name")
-    .order("name");
+  const { data, error } = await db.from("categories").select("id, name").order("name");
 
   if (error) {
     select.innerHTML = '<option value="">Could not load categories</option>';
@@ -350,8 +217,7 @@ async function loadCategories() {
   }
 
   select.innerHTML = '<option value="">Select a category</option>';
-
-  data.forEach(category => {
+  (data || []).forEach(category => {
     const option = document.createElement("option");
     option.value = category.id;
     option.textContent = category.name;
@@ -359,13 +225,9 @@ async function loadCategories() {
   });
 }
 
-/* NORMALIZE TEXT FOR PRODUCT MATCHING */
-
 function normalizeText(value) {
   return String(value || "").trim().toLowerCase().replace(/\s+/g, " ");
 }
-
-/* CHECK WHETHER PRODUCT ALREADY EXISTS */
 
 async function findExistingProduct(categoryId, name, brand, model) {
   const { data, error } = await db
@@ -382,12 +244,8 @@ async function findExistingProduct(categoryId, name, brand, model) {
   ) || null;
 }
 
-/* ADD OR UPDATE SHOP LISTING */
-
 async function saveShopListing(productId, originalPrice, bestRatePrice, stock) {
-  if (!currentShop || !shopIsVerified) {
-    throw new Error("Your shop is not verified.");
-  }
+  if (!currentShop || !shopIsVerified) throw new Error("Your shop is not verified.");
 
   const { data: existing, error: searchError } = await db
     .from("provider_listings")
@@ -407,26 +265,19 @@ async function saveShopListing(productId, originalPrice, bestRatePrice, stock) {
   };
 
   if (existing && existing.length > 0) {
-    const { error } = await db
-      .from("provider_listings")
-      .update(listingValues)
-      .eq("id", existing[0].id);
-
+    const { error } = await db.from("provider_listings")
+      .update(listingValues).eq("id", existing[0].id);
     if (error) throw error;
   } else {
-    const { error } = await db
-      .from("provider_listings")
+    const { error } = await db.from("provider_listings")
       .insert({
         provider_id: currentShop.id,
         product_id: productId,
         ...listingValues
       });
-
     if (error) throw error;
   }
 }
-
-/* SUBMIT PRODUCT */
 
 async function submitProduct(event) {
   event.preventDefault();
@@ -441,7 +292,6 @@ async function submitProduct(event) {
   const brand = document.getElementById("brand").value.trim();
   const model = document.getElementById("model").value.trim();
   const description = document.getElementById("description").value.trim();
-
   const originalPrice = Number(document.getElementById("original-price").value);
   const bestRatePrice = Number(document.getElementById("bestrate-price").value);
   const stock = Number(document.getElementById("stock").value);
@@ -450,18 +300,15 @@ async function submitProduct(event) {
     setProductMessage("Please select a category and enter a product name.", "error-message");
     return;
   }
-
   if (!Number.isFinite(originalPrice) || originalPrice <= 0 ||
       !Number.isFinite(bestRatePrice) || bestRatePrice <= 0) {
     setProductMessage("Please enter valid prices greater than zero.", "error-message");
     return;
   }
-
   if (bestRatePrice > originalPrice) {
     setProductMessage("BestRate price cannot be higher than the original price.", "error-message");
     return;
   }
-
   if (!Number.isInteger(stock) || stock < 0) {
     setProductMessage("Please enter a valid stock quantity (zero or more).", "error-message");
     return;
@@ -472,77 +319,40 @@ async function submitProduct(event) {
   button.textContent = "Checking product...";
 
   try {
-    const existing = await findExistingProduct(
-      categoryId, name, brand, model
-    );
+    const existing = await findExistingProduct(categoryId, name, brand, model);
 
     if (existing) {
       if (existing.approval_status === "pending") {
-        setProductMessage(
-          "This product is already awaiting Admin approval. Please wait until it is approved.",
-          "error-message"
-        );
+        setProductMessage("This product is already awaiting Admin approval. Please wait until it is approved.", "error-message");
         return;
       }
-
       if (existing.approval_status !== "approved") {
-        setProductMessage(
-          "This product is not approved. Please contact BestRate Admin.",
-          "error-message"
-        );
+        setProductMessage("This product is not approved. Please contact BestRate Admin.", "error-message");
         return;
       }
 
       button.textContent = "Saving shop listing...";
+      await saveShopListing(existing.id, originalPrice, bestRatePrice, stock);
 
-      await saveShopListing(
-        existing.id,
-        originalPrice,
-        bestRatePrice,
-        stock
-      );
-
-      const photo = existing.image_url &&
-        /^https:\/\//i.test(existing.image_url)
-        ? `<img class="product-photo" src="${escapeHTML(existing.image_url)}" alt="Product photo">`
-        : "";
-
-      setProductMessage(
-        "Product added to your shop successfully!",
-        "success-message"
-      );
-
-      document.getElementById("my-products").insertAdjacentHTML(
-        "afterbegin",
-        `<div class="product-item">
-          ${photo}
-          <strong>${escapeHTML(existing.name)}</strong>
-          <p>Original price: ₹${originalPrice.toFixed(2)}</p>
-          <p>BestRate price: ₹${bestRatePrice.toFixed(2)}</p>
-          <p>Stock: ${stock}</p>
-          <span class="status status-approved">APPROVED / LISTED</span>
-        </div>`
-      );
-
+      setProductMessage("Product added to your shop successfully!", "success-message");
       document.getElementById("product-form").reset();
+
+      // Refresh the combined product-and-listing view.
+      // This prevents a second temporary product card from appearing.
+      await loadMyProducts();
       return;
     }
 
     button.textContent = "Submitting for approval...";
-
-    const { data: newProduct, error } = await db
-      .from("products")
-      .insert({
-        name,
-        brand: brand || null,
-        model: model || null,
-        category_id: categoryId,
-        description: description || null,
-        created_by: currentUser.id,
-        approval_status: "pending"
-      })
-      .select("id")
-      .single();
+    const { error } = await db.from("products").insert({
+      name,
+      brand: brand || null,
+      model: model || null,
+      category_id: categoryId,
+      description: description || null,
+      created_by: currentUser.id,
+      approval_status: "pending"
+    });
 
     if (error) throw error;
 
@@ -562,8 +372,7 @@ async function submitProduct(event) {
   }
 }
 
-/* SHOW PRODUCTS SUBMITTED BY THIS SHOP */
-
+/* Load submitted products and this shop's listings together as one entry per product. */
 async function loadMyProducts() {
   const container = document.getElementById("my-products");
 
@@ -572,7 +381,7 @@ async function loadMyProducts() {
     return;
   }
 
-  const { data, error } = await db
+  const { data: products, error } = await db
     .from("products")
     .select("id, name, brand, model, image_url, approval_status, created_at")
     .eq("created_by", currentUser.id)
@@ -583,45 +392,79 @@ async function loadMyProducts() {
     return;
   }
 
-  if (!data.length) {
+  if (!products || products.length === 0) {
     container.textContent = "You have not submitted any new products yet.";
     return;
   }
 
+  const productIds = products.map(product => product.id);
+  let listingMap = new Map();
+
+  if (currentShop && productIds.length > 0) {
+    const { data: listings, error: listingError } = await db
+      .from("provider_listings")
+      .select("id, product_id, original_price, bestrate_price, stock_quantity, is_available")
+      .eq("provider_id", currentShop.id)
+      .in("product_id", productIds);
+
+    if (listingError) {
+      container.textContent = "Products loaded, but shop prices could not be loaded: " + listingError.message;
+      return;
+    }
+
+    (listings || []).forEach(listing => listingMap.set(listing.product_id, listing));
+  }
+
   container.innerHTML = "";
 
-  data.forEach(product => {
+  products.forEach(product => {
     const card = document.createElement("div");
     card.className = "product-item";
 
     const approved = product.approval_status === "approved";
+    const listing = listingMap.get(product.id);
 
-    const photo = product.image_url &&
-      /^https:\/\//i.test(product.image_url)
+    const photo = product.image_url && /^https:\/\//i.test(product.image_url)
       ? `<img class="product-photo" src="${escapeHTML(product.image_url)}" alt="Product photo">`
       : "";
+
+    let detailsHTML = "";
+
+    if (approved && listing) {
+      detailsHTML = `
+        <p><strong>Original price:</strong> ₹${Number(listing.original_price || 0).toFixed(2)}</p>
+        <p><strong>BestRate price:</strong> ₹${Number(listing.bestrate_price || 0).toFixed(2)}</p>
+        <p><strong>Stock:</strong> ${Number(listing.stock_quantity || 0)}</p>
+        <p><strong>Availability:</strong> ${listing.is_available ? "Available" : "Out of stock"}</p>
+        <span class="status status-approved">APPROVED / LISTED</span>
+      `;
+    } else if (approved) {
+      detailsHTML = `
+        <span class="status status-approved">APPROVED</span>
+        <p class="muted">Approved. Enter your shop prices and stock using the form above to list this product.</p>
+      `;
+    } else {
+      detailsHTML = `
+        <span class="status">PENDING APPROVAL</span>
+        <p class="muted">Waiting for BestRate Admin approval.</p>
+      `;
+    }
 
     card.innerHTML = `
       ${photo}
       <strong>${escapeHTML(product.name)}</strong>
-      <p class="muted">${escapeHTML(product.brand || "")}
-        ${escapeHTML(product.model || "")}</p>
-      <span class="status ${approved ? "status-approved" : ""}">
-        ${escapeHTML(String(product.approval_status || "UNKNOWN").toUpperCase())}
-      </span>
       <p class="muted">
-        ${approved
-          ? "Approved. You can now add this product to your shop with your prices and stock."
-          : "Waiting for BestRate Admin approval."}
+        <strong>Brand:</strong> ${escapeHTML(product.brand || "Not provided")}<br>
+        <strong>Size / Model:</strong> ${escapeHTML(product.model || "Not provided")}
       </p>
+      ${detailsHTML}
     `;
 
     container.appendChild(card);
   });
 }
 
-/* CUSTOMER RESERVATIONS */
-
+/* CUSTOMER RESERVATIONS - existing workflow retained */
 async function loadReservations() {
   const container = document.getElementById("reservations");
   container.textContent = "Loading reservations...";
@@ -635,55 +478,45 @@ async function loadReservations() {
     container.textContent = "Could not load reservations: " + error.message;
     return;
   }
-
-  if (!orders.length) {
+  if (!orders || !orders.length) {
     container.textContent = "No customer reservations yet.";
     return;
   }
 
   const productIds = [...new Set(orders.map(o => o.product_id))];
-
   const { data: products, error: productError } = await db
-    .from("products")
-    .select("id, name")
-    .in("id", productIds);
+    .from("products").select("id, name").in("id", productIds);
 
   if (productError) {
     container.textContent = "Could not load product details.";
     return;
   }
 
-  const productMap = new Map(
-    products.map(p => [p.id, p.name])
-  );
-
+  const productMap = new Map((products || []).map(p => [p.id, p.name]));
   container.innerHTML = "";
 
   orders.forEach(order => {
     const card = document.createElement("div");
     card.className = "card";
-
     const status = String(order.status).toLowerCase();
 
     card.innerHTML = `
       <h3>${escapeHTML(productMap.get(order.product_id) || "Product")}</h3>
       <p>Quantity: ${order.quantity}</p>
       <p>Total: ₹${Number(order.total_amount).toFixed(2)}</p>
-      <p>Status: <strong>${escapeHTML(order.status.toUpperCase())}</strong></p>
+      <p>Status: <strong>${escapeHTML(String(order.status).toUpperCase())}</strong></p>
       <p class="muted">${escapeHTML(new Date(order.created_at).toLocaleString("en-IN"))}</p>
     `;
 
     if (status === "pending") {
       const confirmButton = document.createElement("button");
       confirmButton.textContent = "Confirm";
-      confirmButton.onclick = () =>
-        updateReservation(order.id, "confirmed", confirmButton);
+      confirmButton.onclick = () => updateReservation(order.id, "confirmed", confirmButton);
 
       const rejectButton = document.createElement("button");
       rejectButton.textContent = "Reject";
       rejectButton.className = "secondary";
-      rejectButton.onclick = () =>
-        updateReservation(order.id, "rejected", rejectButton);
+      rejectButton.onclick = () => updateReservation(order.id, "rejected", rejectButton);
 
       card.appendChild(confirmButton);
       card.appendChild(rejectButton);
@@ -693,9 +526,7 @@ async function loadReservations() {
       const collectedButton = document.createElement("button");
       collectedButton.textContent = "Mark as Collected";
       collectedButton.className = "collected";
-      collectedButton.onclick = () =>
-        updateReservation(order.id, "collected", collectedButton);
-
+      collectedButton.onclick = () => updateReservation(order.id, "collected", collectedButton);
       card.appendChild(collectedButton);
     }
 
@@ -704,14 +535,10 @@ async function loadReservations() {
 }
 
 async function updateReservation(id, status, button) {
-  if (!confirm("Are you sure you want to " + status + " this reservation?")) {
-    return;
-  }
+  if (!confirm("Are you sure you want to " + status + " this reservation?")) return;
 
   button.disabled = true;
-
-  const expectedCurrentStatus =
-    status === "collected" ? "confirmed" : "pending";
+  const expectedCurrentStatus = status === "collected" ? "confirmed" : "pending";
 
   const { data, error } = await db
     .from("reservations")
@@ -726,7 +553,6 @@ async function updateReservation(id, status, button) {
     button.disabled = false;
     return;
   }
-
   if (!data) {
     alert("Reservation could not be updated. Please refresh.");
     await loadReservations();
@@ -742,20 +568,16 @@ async function logout() {
   currentUser = null;
   currentShop = null;
   shopIsVerified = false;
-
   document.getElementById("dashboard").hidden = true;
   document.getElementById("login-section").hidden = false;
 }
 
 async function initialize() {
   const { data, error } = await db.auth.getSession();
-
   if (error) {
-    document.getElementById("login-message").textContent =
-      "Could not check login: " + error.message;
+    document.getElementById("login-message").textContent = "Could not check login: " + error.message;
     return;
   }
-
   if (data.session) {
     currentUser = data.session.user;
     await loadDashboard();
