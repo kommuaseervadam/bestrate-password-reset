@@ -60,6 +60,10 @@
       background: #555;
     }
 
+    .collected {
+      background: #1769aa;
+    }
+
     .message {
       margin: 12px 0;
       font-weight: bold;
@@ -119,6 +123,12 @@ async function login() {
   const password = document.getElementById("password").value;
 
   const message = document.getElementById("login-message");
+
+  if (!email || !password) {
+    message.textContent = "Please enter your email and password.";
+    return;
+  }
+
   message.textContent = "Logging in...";
 
   const { data, error } = await db.auth.signInWithPassword({
@@ -213,6 +223,8 @@ async function loadReservations() {
     const card = document.createElement("div");
     card.className = "card";
 
+    const status = String(order.status).toLowerCase();
+
     card.innerHTML = `
       <h3>${escapeHTML(productMap.get(order.product_id) || "Product")}</h3>
       <p>Quantity: ${order.quantity}</p>
@@ -221,7 +233,7 @@ async function loadReservations() {
       <p class="muted">${escapeHTML(new Date(order.created_at).toLocaleString("en-IN"))}</p>
     `;
 
-    if (order.status.toLowerCase() === "pending") {
+    if (status === "pending") {
       const confirmButton = document.createElement("button");
       confirmButton.textContent = "Confirm";
       confirmButton.onclick = () =>
@@ -237,6 +249,17 @@ async function loadReservations() {
       card.appendChild(rejectButton);
     }
 
+    if (status === "confirmed") {
+      const collectedButton = document.createElement("button");
+      collectedButton.textContent = "Mark as Collected";
+      collectedButton.className = "collected";
+
+      collectedButton.onclick = () =>
+        updateReservation(order.id, "collected", collectedButton);
+
+      card.appendChild(collectedButton);
+    }
+
     container.appendChild(card);
   });
 }
@@ -248,11 +271,14 @@ async function updateReservation(id, status, button) {
 
   button.disabled = true;
 
+  const expectedCurrentStatus =
+    status === "collected" ? "confirmed" : "pending";
+
   const { data, error } = await db
     .from("reservations")
     .update({ status })
     .eq("id", id)
-    .eq("status", "pending")
+    .eq("status", expectedCurrentStatus)
     .select("id")
     .maybeSingle();
 
@@ -273,7 +299,7 @@ async function updateReservation(id, status, button) {
 }
 
 function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, char => ({
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
@@ -291,7 +317,13 @@ async function logout() {
 }
 
 async function initialize() {
-  const { data } = await db.auth.getSession();
+  const { data, error } = await db.auth.getSession();
+
+  if (error) {
+    document.getElementById("login-message").textContent =
+      "Could not check login: " + error.message;
+    return;
+  }
 
   if (data.session) {
     currentUser = data.session.user;
