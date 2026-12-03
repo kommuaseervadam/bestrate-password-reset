@@ -1,0 +1,306 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BestRate - Shop Owner Dashboard</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 20px;
+      color: #222;
+    }
+
+    .container {
+      max-width: 850px;
+      margin: auto;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      margin: 15px 0;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px #0001;
+    }
+
+    h1 { color: #176b45; }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      box-sizing: border-box;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    button {
+      padding: 11px 16px;
+      border: 0;
+      border-radius: 6px;
+      background: #176b45;
+      color: white;
+      cursor: pointer;
+      margin: 5px;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .secondary {
+      background: #555;
+    }
+
+    .message {
+      margin: 12px 0;
+      font-weight: bold;
+    }
+
+    .muted { color: #666; }
+  </style>
+</head>
+
+<body>
+<div class="container">
+
+  <h1>BestRate Shop Owner Dashboard</h1>
+  <p class="muted">Manage your shop and customer reservations.</p>
+
+  <div id="login-section" class="card">
+    <h2>Shop Owner Login</h2>
+
+    <input id="email" type="email"
+      placeholder="Registered email address">
+
+    <input id="password" type="password"
+      placeholder="Password">
+
+    <button onclick="login()">Login</button>
+
+    <p id="login-message" class="message"></p>
+  </div>
+
+  <div id="dashboard" hidden>
+
+    <div class="card">
+      <h2>My Shop</h2>
+      <div id="shop-details">Loading shop details...</div>
+      <button class="secondary" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="card">
+      <h2>Customer Reservations</h2>
+      <div id="reservations">Loading reservations...</div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+const db = window.supabase.createClient(
+  "https://jtqpkhqnhtafzzntgkhu.supabase.co",
+  "sb_publishable_tdVtX6kDqxYQE3ICAcLMKg_5shleE-Y"
+);
+
+let currentUser = null;
+
+async function login() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  const message = document.getElementById("login-message");
+  message.textContent = "Logging in...";
+
+  const { data, error } = await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  currentUser = data.user;
+  await loadDashboard();
+}
+
+async function loadDashboard() {
+  document.getElementById("login-section").hidden = true;
+  document.getElementById("dashboard").hidden = false;
+
+  await loadShopDetails();
+  await loadReservations();
+}
+
+async function loadShopDetails() {
+  const container = document.getElementById("shop-details");
+
+  const { data: shop, error } = await db
+    .from("providers")
+    .select("business_name, owner_name, phone, area, address, verification_status")
+    .eq("owner_user_id", currentUser.id)
+    .maybeSingle();
+
+  if (error) {
+    container.textContent = "Could not load shop: " + error.message;
+    return;
+  }
+
+  if (!shop) {
+    container.textContent = "No shop is linked to this account.";
+    return;
+  }
+
+  container.innerHTML = `
+    <p><strong>Business:</strong> ${escapeHTML(shop.business_name)}</p>
+    <p><strong>Owner:</strong> ${escapeHTML(shop.owner_name || "")}</p>
+    <p><strong>Phone:</strong> ${escapeHTML(shop.phone || "")}</p>
+    <p><strong>Area:</strong> ${escapeHTML(shop.area || "")}</p>
+    <p><strong>Address:</strong> ${escapeHTML(shop.address || "")}</p>
+    <p><strong>Verification:</strong> ${escapeHTML(shop.verification_status)}</p>
+  `;
+}
+
+async function loadReservations() {
+  const container = document.getElementById("reservations");
+  container.textContent = "Loading reservations...";
+
+  const { data: orders, error } = await db
+    .from("reservations")
+    .select("id, product_id, quantity, total_amount, status, created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    container.textContent = "Could not load reservations: " + error.message;
+    return;
+  }
+
+  if (!orders.length) {
+    container.textContent = "No customer reservations yet.";
+    return;
+  }
+
+  const productIds = [...new Set(orders.map(o => o.product_id))];
+
+  const { data: products, error: productError } = await db
+    .from("products")
+    .select("id, name")
+    .in("id", productIds);
+
+  if (productError) {
+    container.textContent = "Could not load product details.";
+    return;
+  }
+
+  const productMap = new Map(
+    products.map(p => [p.id, p.name])
+  );
+
+  container.innerHTML = "";
+
+  orders.forEach(order => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    card.innerHTML = `
+      <h3>${escapeHTML(productMap.get(order.product_id) || "Product")}</h3>
+      <p>Quantity: ${order.quantity}</p>
+      <p>Total: ₹${Number(order.total_amount).toFixed(2)}</p>
+      <p>Status: <strong>${escapeHTML(order.status.toUpperCase())}</strong></p>
+      <p class="muted">${escapeHTML(new Date(order.created_at).toLocaleString("en-IN"))}</p>
+    `;
+
+    if (order.status.toLowerCase() === "pending") {
+      const confirmButton = document.createElement("button");
+      confirmButton.textContent = "Confirm";
+      confirmButton.onclick = () =>
+        updateReservation(order.id, "confirmed", confirmButton);
+
+      const rejectButton = document.createElement("button");
+      rejectButton.textContent = "Reject";
+      rejectButton.className = "secondary";
+      rejectButton.onclick = () =>
+        updateReservation(order.id, "rejected", rejectButton);
+
+      card.appendChild(confirmButton);
+      card.appendChild(rejectButton);
+    }
+
+    container.appendChild(card);
+  });
+}
+
+async function updateReservation(id, status, button) {
+  if (!confirm("Are you sure you want to " + status + " this reservation?")) {
+    return;
+  }
+
+  button.disabled = true;
+
+  const { data, error } = await db
+    .from("reservations")
+    .update({ status })
+    .eq("id", id)
+    .eq("status", "pending")
+    .select("id")
+    .maybeSingle();
+
+  if (error) {
+    alert("Update failed: " + error.message);
+    button.disabled = false;
+    return;
+  }
+
+  if (!data) {
+    alert("Reservation could not be updated. Please refresh.");
+    await loadReservations();
+    return;
+  }
+
+  alert("Reservation " + status + " successfully!");
+  await loadReservations();
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+async function logout() {
+  await db.auth.signOut();
+  currentUser = null;
+
+  document.getElementById("dashboard").hidden = true;
+  document.getElementById("login-section").hidden = false;
+}
+
+async function initialize() {
+  const { data } = await db.auth.getSession();
+
+  if (data.session) {
+    currentUser = data.session.user;
+    await loadDashboard();
+  }
+}
+
+initialize();
+</script>
+
+</body>
+</html>
