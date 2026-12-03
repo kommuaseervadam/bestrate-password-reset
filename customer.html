@@ -195,8 +195,8 @@ const SUPABASE_URL = "https://jtqpkhqnhtafzzntgkhu.supabase.co";
 const SUPABASE_KEY = "sb_publishable_tdVtX6kDqxYQE3ICAcLMKg_5shleE-Y";
 
 const db = supabase.createClient(
-  "YOUR_SUPABASE_URL",
-  "YOUR_SUPABASE_KEY"
+  SUPABASE_URL,
+  SUPABASE_KEY
 );
 
 let currentUser = null;
