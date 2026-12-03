@@ -599,7 +599,7 @@ async function loadMyReservations() {
       <p class="muted">Order date: ${escapeHTML(date)}</p>
 
       ${
-        order.status === "pending"
+        order.status.toLowerCase() === "pending"
           ? '<button class="secondary-button cancel-reservation">Cancel Reservation</button>'
           : ''
       }
