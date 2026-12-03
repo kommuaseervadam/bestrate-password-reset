@@ -185,6 +185,8 @@ footer {
   color: #555;
 }
 
+/* Updated reservation timeline */
+
 .progress-section {
   margin-top: 18px;
   padding-top: 14px;
@@ -193,15 +195,16 @@ footer {
 
 .progress-title {
   font-weight: bold;
-  font-size: 14px;
-  margin-bottom: 12px;
+  font-size: 15px;
+  margin-bottom: 14px;
+  color: #123d70;
 }
 
 .progress-step {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 10px 0;
+  align-items: flex-start;
+  gap: 11px;
+  margin: 15px 0;
   color: #999;
   font-size: 14px;
 }
@@ -212,11 +215,27 @@ footer {
   border-radius: 50%;
   background: #d5dbe2;
   flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.progress-content {
+  flex: 1;
+}
+
+.progress-label {
+  font-weight: bold;
+}
+
+.progress-time {
+  display: block;
+  font-size: 12px;
+  color: #777;
+  margin-top: 5px;
+  font-weight: normal;
 }
 
 .progress-step.completed {
   color: #176b45;
-  font-weight: bold;
 }
 
 .progress-step.completed .progress-dot {
@@ -231,6 +250,10 @@ footer {
 .progress-step.current .progress-dot {
   background: #1769aa;
   box-shadow: 0 0 0 4px #dcecff;
+}
+
+.progress-step.future {
+  color: #999;
 }
 
 .status-message {
@@ -375,6 +398,18 @@ function escapeHTML(value) {
     '"': "&quot;",
     "'": "&#39;"
   })[character]);
+}
+
+function formatDateTime(value) {
+  if (!value) return "Time not recorded";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return "Time not recorded";
+  }
+
+  return date.toLocaleString("en-IN");
 }
 
 function renderAuth() {
@@ -704,51 +739,104 @@ function getStatusDetails(status) {
   };
 }
 
-function createProgressHTML(status) {
+/* Updated timeline: displays every step for every reservation status */
+
+function createProgressHTML(status, createdAt) {
   const normalized = String(status || "").toLowerCase();
 
-  if (normalized === "rejected" || normalized === "cancelled") {
-    return `
-      <div class="progress-section">
-        <div class="progress-title">Reservation progress</div>
-        <p class="status-message">
-          ${
-            normalized === "rejected"
-              ? "This reservation did not proceed because the shop rejected it."
-              : "This reservation was cancelled and will not proceed."
-          }
-        </p>
-      </div>
-    `;
-  }
+  const placedTime = formatDateTime(createdAt);
 
   const stages = [
-    { value: "pending", label: "Reservation placed" },
-    { value: "confirmed", label: "Shop confirmed" },
-    { value: "collected", label: "Product collected" }
+    {
+      label: "Reservation placed",
+      time: placedTime,
+      completed: true
+    }
   ];
 
-  const currentIndex = stages.findIndex(
-    stage => stage.value === normalized
-  );
+  if (normalized === "pending") {
+    stages.push(
+      {
+        label: "Waiting for shop confirmation",
+        time: "Not confirmed yet",
+        current: true
+      },
+      {
+        label: "Product collected",
+        time: "Waiting for confirmation",
+        future: true
+      }
+    );
+  } else if (normalized === "confirmed") {
+    stages.push(
+      {
+        label: "Shop confirmed",
+        time: "Time not recorded",
+        completed: true
+      },
+      {
+        label: "Product collected",
+        time: "Awaiting collection",
+        current: true
+      }
+    );
+  } else if (normalized === "collected") {
+    stages.push(
+      {
+        label: "Shop confirmed",
+        time: "Time not recorded",
+        completed: true
+      },
+      {
+        label: "Product collected",
+        time: "Time not recorded",
+        completed: true
+      }
+    );
+  } else if (normalized === "cancelled") {
+    stages.push({
+      label: "Reservation cancelled",
+      time: "Time not recorded",
+      completed: true
+    });
+  } else if (normalized === "rejected") {
+    stages.push({
+      label: "Reservation rejected by shop",
+      time: "Time not recorded",
+      completed: true
+    });
+  } else {
+    stages.push({
+      label: "Current status: " + (normalized.toUpperCase() || "UNKNOWN"),
+      time: "Further status information unavailable",
+      current: true
+    });
+  }
 
   return `
     <div class="progress-section">
-      <div class="progress-title">Reservation progress</div>
+      <div class="progress-title">Order Status Timeline</div>
 
-      ${stages.map((stage, index) => {
-        let className = "";
+      ${stages.map(stage => {
+        let className = "future";
 
-        if (currentIndex >= 0 && index < currentIndex) {
+        if (stage.completed) {
           className = "completed";
-        } else if (index === currentIndex) {
+        } else if (stage.current) {
           className = "current";
         }
 
         return `
           <div class="progress-step ${className}">
             <span class="progress-dot"></span>
-            <span>${stage.label}</span>
+            <div class="progress-content">
+              <div class="progress-label">
+                ${escapeHTML(stage.label)}
+              </div>
+              <span class="progress-time">
+                ${escapeHTML(stage.time)}
+              </span>
+            </div>
           </div>
         `;
       }).join("")}
@@ -812,7 +900,7 @@ async function loadMyReservations() {
     const card = document.createElement("div");
     card.className = "card reservation-card";
 
-    const date = new Date(order.created_at).toLocaleString("en-IN");
+    const date = formatDateTime(order.created_at);
     const statusInfo = getStatusDetails(order.status);
     const normalizedStatus = String(order.status || "").toLowerCase();
 
@@ -844,19 +932,19 @@ async function loadMyReservations() {
       <p>
         Order Status:
         <span class="status-badge ${statusInfo.className}">
-          ${statusInfo.label}
+          ${escapeHTML(statusInfo.label)}
         </span>
       </p>
 
       <p class="muted">
-        Order placed: ${escapeHTML(date)}
+        Order date and time: ${escapeHTML(date)}
       </p>
 
       <p class="status-message">
         ${escapeHTML(statusInfo.message)}
       </p>
 
-      ${createProgressHTML(normalizedStatus)}
+      ${createProgressHTML(normalizedStatus, order.created_at)}
 
       ${
         normalizedStatus === "pending"
