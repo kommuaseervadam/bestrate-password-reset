@@ -9,38 +9,47 @@
 
 <style>
 * { box-sizing: border-box; }
+
 body {
   margin: 0;
   font-family: Arial, sans-serif;
   background: #f5f7fa;
   color: #222;
 }
+
 header {
   background: #123d70;
   color: white;
   padding: 22px 16px;
   text-align: center;
 }
+
 header h1 { margin: 0; font-size: 30px; }
 header p { margin: 8px 0 0; }
+
 main {
   max-width: 950px;
   margin: auto;
   padding: 20px 15px;
 }
+
 h2 { color: #123d70; }
+
 #message { color: #555; margin: 15px 0; }
+
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 14px;
 }
+
 .card, .auth-card {
   background: white;
   border-radius: 12px;
   padding: 17px;
   box-shadow: 0 2px 8px #00000012;
 }
+
 button {
   cursor: pointer;
   border: 0;
@@ -48,7 +57,9 @@ button {
   padding: 12px 15px;
   font-size: 15px;
 }
+
 button:disabled { opacity: .6; cursor: wait; }
+
 .category-button, .product-button {
   background: white;
   border: 1px solid #ddd;
@@ -56,32 +67,40 @@ button:disabled { opacity: .6; cursor: wait; }
   width: 100%;
   min-height: 75px;
 }
+
 .category-button:hover, .product-button:hover {
   border-color: #1769aa;
   background: #f0f7ff;
 }
+
 .product-name { font-weight: bold; font-size: 17px; }
 .muted { color: #777; font-size: 14px; margin-top: 7px; }
+
 .back {
   background: #e5edf5;
   color: #123d70;
   margin-bottom: 15px;
 }
+
 .shop-price {
   font-size: 23px;
   font-weight: bold;
   color: #087443;
   margin: 12px 0;
 }
+
 .old-price { color: #777; text-decoration: line-through; }
 .saving { color: #087443; font-weight: bold; }
+
 .reserve {
   background: #123d70;
   color: white;
   width: 100%;
   margin-top: 12px;
 }
+
 .auth-card { margin-bottom: 22px; }
+
 .auth-card input {
   display: block;
   width: 100%;
@@ -91,8 +110,18 @@ button:disabled { opacity: .6; cursor: wait; }
   border-radius: 7px;
   font-size: 15px;
 }
-.auth-button { background: #123d70; color: white; margin: 5px 5px 5px 0; }
-.secondary-button { background: #e5edf5; color: #123d70; }
+
+.auth-button {
+  background: #123d70;
+  color: white;
+  margin: 5px 5px 5px 0;
+}
+
+.secondary-button {
+  background: #e5edf5;
+  color: #123d70;
+}
+
 .quantity {
   width: 100%;
   padding: 10px;
@@ -100,18 +129,124 @@ button:disabled { opacity: .6; cursor: wait; }
   border: 1px solid #ccc;
   border-radius: 7px;
 }
+
 #auth-message { color: #555; font-size: 14px; }
 #signed-in { display: none; }
+
 footer {
   text-align: center;
   padding: 25px;
   color: #777;
   font-size: 13px;
 }
+
+/* Reservation status styles */
+
+.reservation-card {
+  border-left: 4px solid #b8c2ce;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: .3px;
+}
+
+.status-pending {
+  background: #fff2d6;
+  color: #895900;
+}
+
+.status-confirmed {
+  background: #e1efff;
+  color: #14518c;
+}
+
+.status-collected {
+  background: #dff4e7;
+  color: #176b45;
+}
+
+.status-rejected {
+  background: #fde5e5;
+  color: #a32626;
+}
+
+.status-cancelled {
+  background: #eeeeee;
+  color: #555;
+}
+
+.status-unknown {
+  background: #eeeeee;
+  color: #555;
+}
+
+.progress-section {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #eee;
+}
+
+.progress-title {
+  font-weight: bold;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.progress-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+  color: #999;
+  font-size: 14px;
+}
+
+.progress-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #d5dbe2;
+  flex-shrink: 0;
+}
+
+.progress-step.completed {
+  color: #176b45;
+  font-weight: bold;
+}
+
+.progress-step.completed .progress-dot {
+  background: #176b45;
+}
+
+.progress-step.current {
+  color: #14518c;
+  font-weight: bold;
+}
+
+.progress-step.current .progress-dot {
+  background: #1769aa;
+  box-shadow: 0 0 0 4px #dcecff;
+}
+
+.status-message {
+  font-size: 14px;
+  margin-top: 12px;
+  color: #555;
+}
+
+.cancel-reservation {
+  margin-top: 12px;
+}
 </style>
 </head>
 
 <body>
+
 <header>
   <h1>BestRate</h1>
   <p>Find it. Compare it. Save on it.</p>
@@ -141,18 +276,17 @@ footer {
         onclick="signUp()">Create Account</button>
     </div>
 
-   
-<div id="signed-in">
-  <p>You are logged in as:</p>
-  <strong id="customer-email"></strong>
-  <br><br>
-  <button class="auth-button"
-    onclick="loadMyReservations()">My Reservations</button>
+    <div id="signed-in">
+      <p>You are logged in as:</p>
+      <strong id="customer-email"></strong>
+      <br><br>
 
-  <button class="secondary-button"
-    onclick="signOut()">Logout</button>
-</div>
+      <button class="auth-button"
+        onclick="loadMyReservations()">My Reservations</button>
 
+      <button class="secondary-button"
+        onclick="signOut()">Logout</button>
+    </div>
 
     <p id="auth-message">Checking account...</p>
   </section>
@@ -177,11 +311,13 @@ footer {
     <p class="muted">Compare prices from participating shops.</p>
     <div id="shops" class="grid"></div>
   </section>
-<section id="reservations-section" hidden>
-  <button class="back" onclick="showHome()">← Back to Home</button>
-  <h2>My Reservations</h2>
-  <div id="my-reservations" class="grid"></div>
-</section>
+
+  <section id="reservations-section" hidden>
+    <button class="back" onclick="showHome()">← Back to Home</button>
+    <h2>My Reservations</h2>
+    <p class="muted">Track the progress of your reservations.</p>
+    <div id="my-reservations" class="grid"></div>
+  </section>
 
 </main>
 
@@ -253,6 +389,7 @@ function renderAuth() {
   if (signedIn) {
     document.getElementById("customer-email").textContent =
       currentUser.email || "Logged in customer";
+
     showAuthMessage("Your account is ready to make reservations.");
   } else {
     showAuthMessage("Please log in or create an account to reserve.");
@@ -346,6 +483,7 @@ async function signOut() {
 
   currentUser = null;
   renderAuth();
+  showHome();
 }
 
 async function loadCategories() {
@@ -489,6 +627,7 @@ async function loadShops(product) {
 
   availableListings.forEach(listing => {
     const provider = providerMap.get(listing.provider_id);
+
     const saving = Number(listing.original_price) -
                    Number(listing.bestrate_price);
 
@@ -523,6 +662,98 @@ async function loadShops(product) {
   showMessage(availableListings.length
     ? "Prices sorted from lowest to highest."
     : "No verified shops currently have this product available.");
+}
+
+/* Reservation status display */
+
+function getStatusDetails(status) {
+  const normalized = String(status || "").toLowerCase();
+
+  const statusDetails = {
+    pending: {
+      label: "PENDING",
+      className: "status-pending",
+      message: "Your reservation is waiting for shop confirmation."
+    },
+    confirmed: {
+      label: "CONFIRMED",
+      className: "status-confirmed",
+      message: "The shop has confirmed your reservation. Please visit the shop to collect your product."
+    },
+    collected: {
+      label: "COLLECTED",
+      className: "status-collected",
+      message: "Your product has been collected successfully. Thank you for shopping with BestRate!"
+    },
+    rejected: {
+      label: "REJECTED",
+      className: "status-rejected",
+      message: "The shop has rejected this reservation. Please choose another available shop."
+    },
+    cancelled: {
+      label: "CANCELLED",
+      className: "status-cancelled",
+      message: "You cancelled this reservation."
+    }
+  };
+
+  return statusDetails[normalized] || {
+    label: normalized.toUpperCase() || "UNKNOWN",
+    className: "status-unknown",
+    message: "Please contact the shop if you need more information."
+  };
+}
+
+function createProgressHTML(status) {
+  const normalized = String(status || "").toLowerCase();
+
+  if (normalized === "rejected" || normalized === "cancelled") {
+    return `
+      <div class="progress-section">
+        <div class="progress-title">Reservation progress</div>
+        <p class="status-message">
+          ${
+            normalized === "rejected"
+              ? "This reservation did not proceed because the shop rejected it."
+              : "This reservation was cancelled and will not proceed."
+          }
+        </p>
+      </div>
+    `;
+  }
+
+  const stages = [
+    { value: "pending", label: "Reservation placed" },
+    { value: "confirmed", label: "Shop confirmed" },
+    { value: "collected", label: "Product collected" }
+  ];
+
+  const currentIndex = stages.findIndex(
+    stage => stage.value === normalized
+  );
+
+  return `
+    <div class="progress-section">
+      <div class="progress-title">Reservation progress</div>
+
+      ${stages.map((stage, index) => {
+        let className = "";
+
+        if (currentIndex >= 0 && index < currentIndex) {
+          className = "completed";
+        } else if (index === currentIndex) {
+          className = "current";
+        }
+
+        return `
+          <div class="progress-step ${className}">
+            <span class="progress-dot"></span>
+            <span>${stage.label}</span>
+          </div>
+        `;
+      }).join("")}
+    </div>
+  `;
 }
 
 async function loadMyReservations() {
@@ -579,26 +810,56 @@ async function loadMyReservations() {
 
   orders.forEach(order => {
     const card = document.createElement("div");
-    card.className = "card";
+    card.className = "card reservation-card";
 
     const date = new Date(order.created_at).toLocaleString("en-IN");
+    const statusInfo = getStatusDetails(order.status);
+    const normalizedStatus = String(order.status || "").toLowerCase();
 
     card.innerHTML = `
       <div class="product-name">
         ${escapeHTML(productMap.get(order.product_id) || "Product")}
       </div>
+
       <p class="muted">
         Shop: ${escapeHTML(providerMap.get(order.provider_id) || "Shop")}
       </p>
-      <p>Quantity: ${order.quantity}</p>
-      <p>Original Price: ₹${Number(order.original_unit_price).toFixed(2)}</p>
-      <p>BestRate Price: ₹${Number(order.bestrate_unit_price).toFixed(2)}</p>
-      <p><strong>Total: ₹${Number(order.total_amount).toFixed(2)}</strong></p>
-      <p>Status: <strong>${escapeHTML(order.status.toUpperCase())}</strong></p>
-      <p class="muted">Order date: ${escapeHTML(date)}</p>
+
+      <p>Quantity: ${Number(order.quantity)}</p>
+
+      <p>
+        Original Price:
+        ₹${Number(order.original_unit_price).toFixed(2)}
+      </p>
+
+      <p>
+        BestRate Price:
+        ₹${Number(order.bestrate_unit_price).toFixed(2)}
+      </p>
+
+      <p>
+        <strong>Total: ₹${Number(order.total_amount).toFixed(2)}</strong>
+      </p>
+
+      <p>
+        Order Status:
+        <span class="status-badge ${statusInfo.className}">
+          ${statusInfo.label}
+        </span>
+      </p>
+
+      <p class="muted">
+        Order placed: ${escapeHTML(date)}
+      </p>
+
+      <p class="status-message">
+        ${escapeHTML(statusInfo.message)}
+      </p>
+
+      ${createProgressHTML(normalizedStatus)}
 
       ${
-        order.status.toLowerCase() === "pending"
+        normalizedStatus === "pending"
           ? '<button class="secondary-button cancel-reservation">Cancel Reservation</button>'
           : ''
       }
@@ -646,7 +907,9 @@ async function cancelReservation(orderId, button) {
   }
 
   if (!data) {
-    showMessage("Reservation could not be cancelled. Please refresh and check its status.");
+    showMessage(
+      "Reservation could not be cancelled. Please refresh and check its status."
+    );
     await loadMyReservations();
     return;
   }
@@ -658,9 +921,11 @@ async function cancelReservation(orderId, button) {
 async function reserveProduct(listing, card) {
   if (!currentUser) {
     showAuthMessage("Please log in before making a reservation.");
+
     document.querySelector(".auth-card").scrollIntoView({
       behavior: "smooth"
     });
+
     return;
   }
 
@@ -675,6 +940,7 @@ async function reserveProduct(listing, card) {
   }
 
   const button = card.querySelector(".reserve");
+
   if (button.disabled) return;
 
   button.disabled = true;
@@ -726,5 +992,6 @@ async function initializeApp() {
 
 initializeApp();
 </script>
+
 </body>
 </html>
