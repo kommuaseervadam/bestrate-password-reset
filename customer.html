@@ -53,6 +53,7 @@ h2 { color: #123d70; }
 
 .search-panel { margin-bottom: 18px; }
 .search-row { display: flex; gap: 8px; align-items: stretch; }
+
 .search-row input {
   flex: 1;
   min-width: 0;
@@ -61,7 +62,13 @@ h2 { color: #123d70; }
   border-radius: 8px;
   font-size: 16px;
 }
-.search-button { background: #123d70; color: white; white-space: nowrap; }
+
+.search-button {
+  background: #123d70;
+  color: white;
+  white-space: nowrap;
+}
+
 #search-message { min-height: 18px; }
 
 .grid {
@@ -101,7 +108,23 @@ button:disabled { opacity: .6; cursor: wait; }
 }
 
 .product-name { font-weight: bold; font-size: 17px; }
-.muted { color: #777; font-size: 14px; margin-top: 7px; }
+
+.map-link {
+  display: inline-block;
+  margin-top: 7px;
+  color: #1769aa;
+  font-size: 14px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.map-link:hover { text-decoration: underline; }
+
+.muted {
+  color: #777;
+  font-size: 14px;
+  margin-top: 7px;
+}
 
 .back {
   background: #e5edf5;
@@ -194,9 +217,7 @@ footer {
   font-size: 13px;
 }
 
-.reservation-card {
-  border-left: 4px solid #b8c2ce;
-}
+.reservation-card { border-left: 4px solid #b8c2ce; }
 
 .status-badge {
   display: inline-block;
@@ -211,6 +232,7 @@ footer {
 .status-confirmed { background: #e1efff; color: #14518c; }
 .status-collected { background: #dff4e7; color: #176b45; }
 .status-rejected { background: #fde5e5; color: #a32626; }
+
 .status-cancelled, .status-unknown {
   background: #eeeeee;
   color: #555;
@@ -339,7 +361,8 @@ footer {
           placeholder="Search by product, brand or pack size..."
           aria-label="Search products"
           onkeydown="if(event.key === 'Enter') searchProducts()">
-        <button class="search-button" type="button" onclick="searchProducts()">Search</button>
+        <button class="search-button" type="button"
+          onclick="searchProducts()">Search</button>
       </div>
       <p class="muted">Search directly without browsing categories.</p>
       <p id="search-message" class="muted"></p>
@@ -381,16 +404,14 @@ footer {
 const SUPABASE_URL = "https://jtqpkhqnhtafzzntgkhu.supabase.co";
 const SUPABASE_KEY = "sb_publishable_tdVtX6kDqxYQE3ICAcLMKg_5shleE-Y";
 
-// Customer account client. Its separate storage key prevents it from
-// sharing shop-owner/admin login sessions on the same browser.
+// Customer account client.
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: {
     storageKey: "bestrate-customer-auth"
   }
 });
 
-// Public catalog client. It never persists or restores a signed-in session,
-// so browsing always uses the public/anonymous Supabase permissions.
+// Public catalog client.
 const publicDb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: {
     persistSession: false,
@@ -657,13 +678,11 @@ async function loadProducts(category) {
   });
 }
 
-
 async function searchProducts() {
   const input = document.getElementById("product-search");
   const searchMessage = document.getElementById("search-message");
   const rawTerm = input.value.trim();
 
-  // Remove PostgREST wildcard/list characters so the search stays predictable.
   const term = rawTerm.replace(/[%_,]/g, " ").replace(/\s+/g, " ").trim();
 
   if (term.length < 2) {
@@ -683,7 +702,6 @@ async function searchProducts() {
 
   const pattern = "%" + term + "%";
 
-  // Search the three product fields separately, then combine duplicate matches.
   const [nameResult, brandResult, modelResult] = await Promise.all([
     publicDb.from("products")
       .select("id, name, brand, model, description, image_url, category_id")
@@ -716,8 +734,11 @@ async function searchProducts() {
   }
 
   const uniqueProducts = new Map();
+
   [nameResult, brandResult, modelResult].forEach(result => {
-    (result.data || []).forEach(product => uniqueProducts.set(product.id, product));
+    (result.data || []).forEach(product =>
+      uniqueProducts.set(product.id, product)
+    );
   });
 
   const matches = [...uniqueProducts.values()].sort((a, b) =>
@@ -768,9 +789,11 @@ async function loadShops(product) {
 
   const container = document.getElementById("shops");
   const comparisonSummary = document.getElementById("comparison-summary");
+
   container.innerHTML = "";
   comparisonSummary.textContent = "";
   comparisonSummary.hidden = true;
+
   showMessage("Comparing shop prices...");
 
   const { data: listings, error } = await publicDb
@@ -820,12 +843,14 @@ async function loadShops(product) {
     const lowestListings = availableListings.filter(
       item => Math.abs(Number(item.bestrate_price) - lowestPrice) < 0.005
     );
+
     const nextHigherPrice = availableListings
       .map(item => Number(item.bestrate_price))
       .filter(price => price > lowestPrice + 0.005)
       .sort((a, b) => a - b)[0];
 
     let summaryText = `Lowest price: ₹${lowestPrice.toFixed(2)}`;
+
     if (lowestListings.length > 1) {
       summaryText += ` — shared by ${lowestListings.length} shops.`;
     } else {
@@ -857,14 +882,38 @@ async function loadShops(product) {
     const card = document.createElement("div");
     card.className = isLowestPrice ? "card lowest-price-card" : "card";
 
+    // Build a Google Maps directions link using the shop's saved details.
+    const mapLocation = [
+      provider.business_name,
+      provider.address,
+      provider.area,
+      "Hyderabad, Telangana, India"
+    ].filter(Boolean).join(", ");
+
+    const googleMapsUrl =
+      "https://www.google.com/maps/dir/?api=1&destination=" +
+      encodeURIComponent(mapLocation);
+
     card.innerHTML = `
       ${isLowestPrice ? '<div class="best-price-badge">LOWEST PRICE</div>' : ''}
+
       <div class="product-name">${escapeHTML(provider.business_name)}</div>
+
+      <a class="map-link"
+         href="${googleMapsUrl}"
+         target="_blank"
+         rel="noopener noreferrer">
+        📍 View on Google Maps
+      </a>
+
       <div class="muted">${escapeHTML(provider.area || provider.address || "")}</div>
+
       <div class="muted">Original Price</div>
       <div class="old-price">₹${Number(listing.original_price).toFixed(2)}</div>
+
       <div class="muted">BestRate Price</div>
       <div class="shop-price">₹${Number(listing.bestrate_price).toFixed(2)}</div>
+
       <div class="saving">You save ₹${saving.toFixed(2)}</div>
       <div class="muted">Available stock: ${listing.stock_quantity}</div>
 
@@ -1236,7 +1285,6 @@ async function reserveProduct(listing, card) {
 
     await loadShops(selectedProduct);
 
-    // Show a prominent confirmation after the reservation has been saved.
     showReservationSuccess(data);
 
   } catch (error) {
