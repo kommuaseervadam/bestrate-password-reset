@@ -37,6 +37,20 @@ h2 { color: #123d70; }
 
 #message { color: #555; margin: 15px 0; }
 
+#message.reservation-success {
+  display: block;
+  padding: 16px;
+  margin: 18px 0;
+  border: 1px solid #9bd3b2;
+  border-left: 6px solid #176b45;
+  border-radius: 9px;
+  background: #eaf7ef;
+  color: #145c39;
+  font-size: 16px;
+  font-weight: bold;
+  line-height: 1.5;
+}
+
 .search-panel { margin-bottom: 18px; }
 .search-row { display: flex; gap: 8px; align-items: stretch; }
 .search-row input {
@@ -362,7 +376,20 @@ let selectedCategory = null;
 let selectedProduct = null;
 
 function showMessage(message) {
-  document.getElementById("message").textContent = message;
+  const element = document.getElementById("message");
+  element.classList.remove("reservation-success");
+  element.textContent = message;
+}
+
+function showReservationSuccess(reference) {
+  const element = document.getElementById("message");
+  element.classList.add("reservation-success");
+  element.textContent =
+    "✓ Your order has been placed successfully! " +
+    "Your reservation reference is " + reference + ". " +
+    "Your order is waiting for shop confirmation. " +
+    "Please visit the selected shop to pay and collect your product.";
+  element.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
 function showAuthMessage(message) {
@@ -1141,10 +1168,8 @@ async function reserveProduct(listing, card) {
 
     await loadShops(selectedProduct);
 
-    showMessage(
-      "Reservation successful! Reference: " + data +
-      ". Your order is pending shop confirmation."
-    );
+    // Show a prominent confirmation after the reservation has been saved.
+    showReservationSuccess(data);
 
   } catch (error) {
     showMessage("Reservation failed: " + error.message);
