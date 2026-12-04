@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,136 +6,356 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BestRate - Find it. Compare it. Save on it.</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-* { box-sizing:border-box; }
-body { margin:0; font-family:Arial,sans-serif; background:#f5f7fa; color:#222; }
-header { background:#123d70; color:white; padding:22px 16px; text-align:center; }
-header h1 { margin:0; font-size:30px; }
-header p { margin:8px 0 0; }
-main { max-width:950px; margin:auto; padding:20px 15px; }
-h2 { color:#123d70; }
-#message { color:#555; margin:15px 0; }
-.search-panel { margin-bottom:18px; }
-.search-row { display:flex; gap:8px; }
-.search-row input { flex:1; min-width:0; padding:13px; border:1px solid #cbd3dc; border-radius:8px; font-size:16px; }
-.search-button { background:#123d70; color:white; white-space:nowrap; }
-#search-message { min-height:18px; }
-.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; }
-.card,.auth-card { background:white; border-radius:12px; padding:17px; box-shadow:0 2px 8px #00000012; }
-button { cursor:pointer; border:0; border-radius:8px; padding:12px 15px; font-size:15px; }
-button:disabled { opacity:.6; cursor:wait; }
-.category-button,.product-button { background:white; border:1px solid #ddd; text-align:left; width:100%; min-height:75px; }
-.category-button:hover,.product-button:hover { border-color:#1769aa; background:#f0f7ff; }
-.product-name { font-weight:bold; font-size:17px; }
-.muted { color:#777; font-size:14px; margin-top:7px; }
-.back { background:#e5edf5; color:#123d70; margin-bottom:15px; }
-.shop-price { font-size:23px; font-weight:bold; color:#087443; margin:12px 0; }
-.old-price { color:#777; text-decoration:line-through; }
-.saving { color:#087443; font-weight:bold; }
-.reserve { background:#123d70; color:white; width:100%; margin-top:12px; }
-.auth-card { margin-bottom:22px; }
-.auth-card input { display:block; width:100%; padding:12px; margin:9px 0; border:1px solid #ccc; border-radius:7px; font-size:15px; }
-.auth-button { background:#123d70; color:white; margin:5px 5px 5px 0; }
-.secondary-button { background:#e5edf5; color:#123d70; }
-.quantity { width:100%; padding:10px; margin-top:10px; border:1px solid #ccc; border-radius:7px; }
-#auth-message { color:#555; font-size:14px; }
-#signed-in { display:none; }
-footer { text-align:center; padding:25px; color:#777; font-size:13px; }
-.reservation-card { border-left:4px solid #b8c2ce; }
-.status-badge { display:inline-block; padding:7px 12px; border-radius:20px; font-size:12px; font-weight:bold; letter-spacing:.3px; }
-.status-pending { background:#fff2d6; color:#895900; }
-.status-confirmed { background:#e1efff; color:#14518c; }
-.status-collected { background:#dff4e7; color:#176b45; }
-.status-rejected { background:#fde5e5; color:#a32626; }
-.status-cancelled,.status-unknown { background:#eee; color:#555; }
-.progress-section { margin-top:18px; padding-top:14px; border-top:1px solid #eee; }
-.progress-title { font-weight:bold; font-size:15px; margin-bottom:14px; color:#123d70; }
-.progress-step { display:flex; align-items:flex-start; gap:11px; margin:15px 0; color:#999; font-size:14px; }
-.progress-dot { width:12px; height:12px; border-radius:50%; background:#d5dbe2; flex-shrink:0; margin-top:3px; }
-.progress-content { flex:1; }
-.progress-label { font-weight:bold; }
-.progress-time { display:block; font-size:12px; color:#777; margin-top:5px; font-weight:normal; }
-.progress-step.completed { color:#176b45; }
-.progress-step.completed .progress-dot { background:#176b45; }
-.progress-step.current { color:#14518c; font-weight:bold; }
-.progress-step.current .progress-dot { background:#1769aa; box-shadow:0 0 0 4px #dcecff; }
-.progress-step.future { color:#999; }
-.status-message { font-size:14px; margin-top:12px; color:#555; }
-.cancel-reservation { margin-top:12px; }
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f5f7fa;
+  color: #222;
+}
+
+header {
+  background: #123d70;
+  color: white;
+  padding: 22px 16px;
+  text-align: center;
+}
+
+header h1 { margin: 0; font-size: 30px; }
+header p { margin: 8px 0 0; }
+
+main {
+  max-width: 950px;
+  margin: auto;
+  padding: 20px 15px;
+}
+
+h2 { color: #123d70; }
+
+#message { color: #555; margin: 15px 0; }
+
+.search-panel { margin-bottom: 18px; }
+.search-row { display: flex; gap: 8px; align-items: stretch; }
+.search-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid #cbd3dc;
+  border-radius: 8px;
+  font-size: 16px;
+}
+.search-button { background: #123d70; color: white; white-space: nowrap; }
+#search-message { min-height: 18px; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+}
+
+.card, .auth-card {
+  background: white;
+  border-radius: 12px;
+  padding: 17px;
+  box-shadow: 0 2px 8px #00000012;
+}
+
+button {
+  cursor: pointer;
+  border: 0;
+  border-radius: 8px;
+  padding: 12px 15px;
+  font-size: 15px;
+}
+
+button:disabled { opacity: .6; cursor: wait; }
+
+.category-button, .product-button {
+  background: white;
+  border: 1px solid #ddd;
+  text-align: left;
+  width: 100%;
+  min-height: 75px;
+}
+
+.category-button:hover, .product-button:hover {
+  border-color: #1769aa;
+  background: #f0f7ff;
+}
+
+.product-name { font-weight: bold; font-size: 17px; }
+.muted { color: #777; font-size: 14px; margin-top: 7px; }
+
+.back {
+  background: #e5edf5;
+  color: #123d70;
+  margin-bottom: 15px;
+}
+
+.shop-price {
+  font-size: 23px;
+  font-weight: bold;
+  color: #087443;
+  margin: 12px 0;
+}
+
+.old-price { color: #777; text-decoration: line-through; }
+.saving { color: #087443; font-weight: bold; }
+
+.reserve {
+  background: #123d70;
+  color: white;
+  width: 100%;
+  margin-top: 12px;
+}
+
+.auth-card { margin-bottom: 22px; }
+
+.auth-card input {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin: 9px 0;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  font-size: 15px;
+}
+
+.auth-button {
+  background: #123d70;
+  color: white;
+  margin: 5px 5px 5px 0;
+}
+
+.secondary-button {
+  background: #e5edf5;
+  color: #123d70;
+}
+
+.quantity {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+}
+
+#auth-message { color: #555; font-size: 14px; }
+#signed-in { display: none; }
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #777;
+  font-size: 13px;
+}
+
+.reservation-card {
+  border-left: 4px solid #b8c2ce;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: .3px;
+}
+
+.status-pending { background: #fff2d6; color: #895900; }
+.status-confirmed { background: #e1efff; color: #14518c; }
+.status-collected { background: #dff4e7; color: #176b45; }
+.status-rejected { background: #fde5e5; color: #a32626; }
+.status-cancelled, .status-unknown {
+  background: #eeeeee;
+  color: #555;
+}
+
+.progress-section {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #eee;
+}
+
+.progress-title {
+  font-weight: bold;
+  font-size: 15px;
+  margin-bottom: 14px;
+  color: #123d70;
+}
+
+.progress-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin: 15px 0;
+  color: #999;
+  font-size: 14px;
+}
+
+.progress-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #d5dbe2;
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.progress-content { flex: 1; }
+.progress-label { font-weight: bold; }
+
+.progress-time {
+  display: block;
+  font-size: 12px;
+  color: #777;
+  margin-top: 5px;
+  font-weight: normal;
+}
+
+.progress-step.completed { color: #176b45; }
+.progress-step.completed .progress-dot { background: #176b45; }
+
+.progress-step.current {
+  color: #14518c;
+  font-weight: bold;
+}
+
+.progress-step.current .progress-dot {
+  background: #1769aa;
+  box-shadow: 0 0 0 4px #dcecff;
+}
+
+.progress-step.future { color: #999; }
+
+.status-message {
+  font-size: 14px;
+  margin-top: 12px;
+  color: #555;
+}
+
+.cancel-reservation { margin-top: 12px; }
 </style>
 </head>
+
 <body>
 
 <header>
-<h1>BestRate</h1>
-<p>Find it. Compare it. Save on it.</p>
+  <h1>BestRate</h1>
+  <p>Find it. Compare it. Save on it.</p>
 </header>
 
 <main>
-<section class="auth-card">
-<h2>Customer Account</h2>
-<div id="signed-out">
-<p class="muted">Sign in or create an account to reserve products.</p>
-<input id="full-name" type="text" placeholder="Your full name (for new accounts)">
-<input id="email" type="email" placeholder="Email address">
-<input id="password" type="password" placeholder="Password">
-<button class="auth-button" id="login-button" onclick="signIn()">Login</button>
-<button class="secondary-button" id="signup-button" onclick="signUp()">Create Account</button>
-</div>
-<div id="signed-in">
-<p>You are logged in as:</p>
-<strong id="customer-email"></strong><br><br>
-<button class="auth-button" onclick="loadMyReservations()">My Reservations</button>
-<button class="secondary-button" onclick="signOut()">Logout</button>
-</div>
-<p id="auth-message">Checking account...</p>
-</section>
 
-<div id="message">Connecting to BestRate...</div>
+  <section class="auth-card">
+    <h2>Customer Account</h2>
 
-<section id="home">
-<div class="card search-panel">
-<h2>Find a Product</h2>
-<div class="search-row">
-<input id="product-search" type="search" placeholder="Search by product, brand or pack size..." aria-label="Search products" onkeydown="if(event.key==='Enter') searchProducts()">
-<button class="search-button" type="button" onclick="searchProducts()">Search</button>
-</div>
-<p class="muted">Search directly without browsing categories.</p>
-<p id="search-message" class="muted"></p>
-</div>
-<h2>Shop by Category</h2>
-<div id="categories" class="grid"></div>
-</section>
+    <div id="signed-out">
+      <p class="muted">Sign in or create an account to reserve products.</p>
 
-<section id="products-section" hidden>
-<button class="back" onclick="showHome()">← Home</button>
-<h2 id="category-heading">Products</h2>
-<p class="muted">Choose a product to compare shop prices.</p>
-<div id="products" class="grid"></div>
-</section>
+      <input id="full-name" type="text"
+        placeholder="Your full name (for new accounts)">
 
-<section id="shops-section" hidden>
-<button class="back" onclick="showProducts()">← Products</button>
-<h2 id="product-heading">Available Shops</h2>
-<p class="muted">Compare prices from participating shops.</p>
-<div id="shops" class="grid"></div>
-</section>
+      <input id="email" type="email"
+        placeholder="Email address">
 
-<section id="reservations-section" hidden>
-<button class="back" onclick="showHome()">← Back to Home</button>
-<h2>My Reservations</h2>
-<p class="muted">Track the progress of your reservations.</p>
-<div id="my-reservations" class="grid"></div>
-</section>
+      <input id="password" type="password"
+        placeholder="Password">
+
+      <button class="auth-button" id="login-button"
+        onclick="signIn()">Login</button>
+
+      <button class="secondary-button" id="signup-button"
+        onclick="signUp()">Create Account</button>
+    </div>
+
+    <div id="signed-in">
+      <p>You are logged in as:</p>
+      <strong id="customer-email"></strong>
+      <br><br>
+
+      <button class="auth-button"
+        onclick="loadMyReservations()">My Reservations</button>
+
+      <button class="secondary-button"
+        onclick="signOut()">Logout</button>
+    </div>
+
+    <p id="auth-message">Checking account...</p>
+  </section>
+
+  <div id="message">Connecting to BestRate...</div>
+
+  <section id="home">
+    <div class="card search-panel">
+      <h2>Find a Product</h2>
+      <div class="search-row">
+        <input id="product-search" type="search"
+          placeholder="Search by product, brand or pack size..."
+          aria-label="Search products"
+          onkeydown="if(event.key === 'Enter') searchProducts()">
+        <button class="search-button" type="button" onclick="searchProducts()">Search</button>
+      </div>
+      <p class="muted">Search directly without browsing categories.</p>
+      <p id="search-message" class="muted"></p>
+    </div>
+
+    <h2>Shop by Category</h2>
+    <div id="categories" class="grid"></div>
+  </section>
+
+  <section id="products-section" hidden>
+    <button class="back" onclick="showHome()">← Home</button>
+    <h2 id="category-heading">Products</h2>
+    <p class="muted">Choose a product to compare shop prices.</p>
+    <div id="products" class="grid"></div>
+  </section>
+
+  <section id="shops-section" hidden>
+    <button class="back" onclick="showProducts()">← Products</button>
+    <h2 id="product-heading">Available Shops</h2>
+    <p class="muted">Compare prices from participating shops.</p>
+    <div id="shops" class="grid"></div>
+  </section>
+
+  <section id="reservations-section" hidden>
+    <button class="back" onclick="showHome()">← Back to Home</button>
+    <h2>My Reservations</h2>
+    <p class="muted">Track the progress of your reservations.</p>
+    <div id="my-reservations" class="grid"></div>
+  </section>
+
 </main>
 
-<footer>BestRate | Hyderabad local shop price comparison</footer>
+<footer>
+  BestRate | Hyderabad local shop price comparison
+</footer>
 
 <script>
 const SUPABASE_URL = "https://jtqpkhqnhtafzzntgkhu.supabase.co";
-const SUPABASE_KEY = "sb_publishable_tdVtX6kDqxYQE3ICAcLMKg_5shleE";
+const SUPABASE_KEY = "sb_publishable_tdVtX6kDqxYQE3ICAcLMKg_5shleE-Y";
 
-const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// Customer account client. Its separate storage key prevents it from
+// sharing shop-owner/admin login sessions on the same browser.
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: {
+    storageKey: "bestrate-customer-auth"
+  }
+});
+
+// Public catalog client. It never persists or restores a signed-in session,
+// so browsing always uses the public/anonymous Supabase permissions.
+const publicDb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: {
+    persistSession: false,
+    autoRefreshToken: false,
+    detectSessionInUrl: false
+  }
+});
 
 let currentUser = null;
 let selectedCategory = null;
@@ -144,44 +364,67 @@ let selectedProduct = null;
 function showMessage(message) {
   document.getElementById("message").textContent = message;
 }
+
 function showAuthMessage(message) {
   document.getElementById("auth-message").textContent = message;
 }
+
 function showHome() {
   document.getElementById("home").hidden = false;
   document.getElementById("products-section").hidden = true;
   document.getElementById("shops-section").hidden = true;
   document.getElementById("reservations-section").hidden = true;
 }
+
 function showProducts() {
   document.getElementById("home").hidden = true;
   document.getElementById("products-section").hidden = false;
   document.getElementById("shops-section").hidden = true;
   document.getElementById("reservations-section").hidden = true;
 }
+
 function showShops() {
   document.getElementById("home").hidden = true;
   document.getElementById("products-section").hidden = true;
   document.getElementById("shops-section").hidden = false;
   document.getElementById("reservations-section").hidden = true;
 }
+
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, character => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
   })[character]);
 }
+
 function formatDateTime(value) {
   if (!value) return "Time not recorded";
+
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Time not recorded";
+
+  if (Number.isNaN(date.getTime())) {
+    return "Time not recorded";
+  }
+
   return date.toLocaleString("en-IN");
 }
+
 function renderAuth() {
   const signedIn = Boolean(currentUser);
-  document.getElementById("signed-out").style.display = signedIn ? "none" : "block";
-  document.getElementById("signed-in").style.display = signedIn ? "block" : "none";
+
+  document.getElementById("signed-out").style.display =
+    signedIn ? "none" : "block";
+
+  document.getElementById("signed-in").style.display =
+    signedIn ? "block" : "none";
+
   if (signedIn) {
-    document.getElementById("customer-email").textContent = currentUser.email || "Logged in customer";
+    document.getElementById("customer-email").textContent =
+      currentUser.email || "Logged in customer";
+
     showAuthMessage("Your account is ready to make reservations.");
   } else {
     showAuthMessage("Please log in or create an account to reserve.");
@@ -192,26 +435,38 @@ async function signUp() {
   const name = document.getElementById("full-name").value.trim();
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
+
   if (!name || !email || !password) {
-    showAuthMessage("Please enter your name, email and password."); return;
+    showAuthMessage("Please enter your name, email and password.");
+    return;
   }
+
   if (password.length < 6) {
-    showAuthMessage("Password must contain at least 6 characters."); return;
+    showAuthMessage("Password must contain at least 6 characters.");
+    return;
   }
+
   const button = document.getElementById("signup-button");
   button.disabled = true;
   showAuthMessage("Creating your account...");
+
   try {
     const { data, error } = await db.auth.signUp({
-      email, password, options:{data:{full_name:name}}
+      email,
+      password,
+      options: { data: { full_name: name } }
     });
+
     if (error) throw error;
+
     if (data.session) {
       currentUser = data.user;
       renderAuth();
       showAuthMessage("Account created successfully. You can reserve now.");
     } else {
-      showAuthMessage("Account created. Please check your email and confirm your account before logging in.");
+      showAuthMessage(
+        "Account created. Please check your email and confirm your account before logging in."
+      );
     }
   } catch (error) {
     showAuthMessage("Registration error: " + error.message);
@@ -223,15 +478,24 @@ async function signUp() {
 async function signIn() {
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
+
   if (!email || !password) {
-    showAuthMessage("Please enter your email and password."); return;
+    showAuthMessage("Please enter your email and password.");
+    return;
   }
+
   const button = document.getElementById("login-button");
   button.disabled = true;
   showAuthMessage("Logging in...");
+
   try {
-    const { data, error } = await db.auth.signInWithPassword({email,password});
+    const { data, error } = await db.auth.signInWithPassword({
+      email,
+      password
+    });
+
     if (error) throw error;
+
     currentUser = data.user;
     renderAuth();
     showAuthMessage("Login successful. You can now reserve products.");
@@ -243,92 +507,165 @@ async function signIn() {
 }
 
 async function signOut() {
-  const {error} = await db.auth.signOut();
+  const { error } = await db.auth.signOut();
+
   if (error) {
-    showAuthMessage("Logout error: " + error.message); return;
+    showAuthMessage("Logout error: " + error.message);
+    return;
   }
+
   currentUser = null;
   renderAuth();
   showHome();
 }
 
 async function loadCategories() {
-  const {data,error} = await db.from("categories").select("id,name").order("name");
+  const { data, error } = await publicDb
+    .from("categories")
+    .select("id, name")
+    .order("name");
+
   if (error) {
-    showMessage("Could not load categories: " + error.message); return;
+    showMessage("Could not load categories: " + error.message);
+    return;
   }
+
   const container = document.getElementById("categories");
   container.innerHTML = "";
+
   data.forEach(category => {
     const card = document.createElement("div");
     card.className = "card";
-    card.innerHTML = `<button class="category-button"><span class="product-name">${escapeHTML(category.name)}</span><div class="muted">Explore products →</div></button>`;
+
+    card.innerHTML = `
+      <button class="category-button">
+        <span class="product-name">${escapeHTML(category.name)}</span>
+        <div class="muted">Explore products →</div>
+      </button>
+    `;
+
     card.querySelector("button").onclick = () => loadProducts(category);
     container.appendChild(card);
   });
+
   showMessage(data.length ? "" : "No categories are available yet.");
 }
 
 async function loadProducts(category) {
   selectedCategory = category;
   showProducts();
+
   document.getElementById("category-heading").textContent = category.name;
+
   const container = document.getElementById("products");
   container.innerHTML = "";
   showMessage("Loading products...");
-  const {data,error} = await db.from("products")
-    .select("id,name,brand,model,description,image_url")
-    .eq("category_id",category.id)
-    .eq("approval_status","approved")
+
+  const { data, error } = await publicDb
+    .from("products")
+    .select("id, name, brand, model, description, image_url")
+    .eq("category_id", category.id)
+    .eq("approval_status", "approved")
     .order("name");
+
   if (error) {
-    showMessage("Could not load products: " + error.message); return;
+    showMessage("Could not load products: " + error.message);
+    return;
   }
-  showMessage(data.length ? "" : "No approved products in this category yet.");
+
+  showMessage(data.length
+    ? ""
+    : "No approved products in this category yet.");
+
   data.forEach(product => {
     const card = document.createElement("div");
     card.className = "card";
-    const photo = product.image_url && /^https:\/\//i.test(product.image_url)
-      ? `<img src="${escapeHTML(product.image_url)}" alt="" style="width:100%;height:130px;object-fit:contain">` : "";
-    card.innerHTML = `${photo}<button class="product-button"><div class="product-name">${escapeHTML(product.name)}</div><div class="muted">${escapeHTML(product.brand || "")}</div><div class="muted">${escapeHTML(product.model || "")}</div><div class="muted">View shops and prices →</div></button>`;
+
+    const photo = product.image_url &&
+      /^https:\/\//i.test(product.image_url)
+      ? `<img src="${escapeHTML(product.image_url)}"
+          alt="" style="width:100%;height:130px;object-fit:contain">`
+      : "";
+
+    card.innerHTML = `
+      ${photo}
+      <button class="product-button">
+        <div class="product-name">${escapeHTML(product.name)}</div>
+        <div class="muted">${escapeHTML(product.brand || "")}</div>
+        <div class="muted">${escapeHTML(product.model || "")}</div>
+        <div class="muted">View shops and prices →</div>
+      </button>
+    `;
+
     card.querySelector("button").onclick = () => loadShops(product);
     container.appendChild(card);
   });
 }
 
+
 async function searchProducts() {
   const input = document.getElementById("product-search");
   const searchMessage = document.getElementById("search-message");
   const rawTerm = input.value.trim();
-  const term = rawTerm.replace(/[%_,]/g," ").replace(/\s+/g," ").trim();
+
+  // Remove PostgREST wildcard/list characters so the search stays predictable.
+  const term = rawTerm.replace(/[%_,]/g, " ").replace(/\s+/g, " ").trim();
+
   if (term.length < 2) {
     searchMessage.textContent = "Please enter at least 2 characters to search.";
-    input.focus(); return;
+    input.focus();
+    return;
   }
+
   showProducts();
-  document.getElementById("category-heading").textContent = 'Search results for "' + term + '"';
+  document.getElementById("category-heading").textContent =
+    'Search results for "' + term + '"';
+
   const container = document.getElementById("products");
   container.innerHTML = "";
   searchMessage.textContent = "";
   showMessage("Searching approved products...");
+
   const pattern = "%" + term + "%";
 
-  const [nameResult,brandResult,modelResult] = await Promise.all([
-    db.from("products").select("id,name,brand,model,description,image_url,category_id").eq("approval_status","approved").ilike("name",pattern).order("name").limit(30),
-    db.from("products").select("id,name,brand,model,description,image_url,category_id").eq("approval_status","approved").ilike("brand",pattern).order("name").limit(30),
-    db.from("products").select("id,name,brand,model,description,image_url,category_id").eq("approval_status","approved").ilike("model",pattern).order("name").limit(30)
+  // Search the three product fields separately, then combine duplicate matches.
+  const [nameResult, brandResult, modelResult] = await Promise.all([
+    publicDb.from("products")
+      .select("id, name, brand, model, description, image_url, category_id")
+      .eq("approval_status", "approved")
+      .ilike("name", pattern)
+      .order("name")
+      .limit(30),
+
+    publicDb.from("products")
+      .select("id, name, brand, model, description, image_url, category_id")
+      .eq("approval_status", "approved")
+      .ilike("brand", pattern)
+      .order("name")
+      .limit(30),
+
+    publicDb.from("products")
+      .select("id, name, brand, model, description, image_url, category_id")
+      .eq("approval_status", "approved")
+      .ilike("model", pattern)
+      .order("name")
+      .limit(30)
   ]);
 
-  const failedResult = [nameResult,brandResult,modelResult].find(result => result.error);
+  const failedResult = [nameResult, brandResult, modelResult]
+    .find(result => result.error);
+
   if (failedResult) {
-    showMessage("Search failed: " + failedResult.error.message); return;
+    showMessage("Search failed: " + failedResult.error.message);
+    return;
   }
 
   const uniqueProducts = new Map();
-  [nameResult,brandResult,modelResult].forEach(result => {
-    (result.data || []).forEach(product => uniqueProducts.set(product.id,product));
+  [nameResult, brandResult, modelResult].forEach(result => {
+    (result.data || []).forEach(product => uniqueProducts.set(product.id, product));
   });
-  const matches = [...uniqueProducts.values()].sort((a,b) =>
+
+  const matches = [...uniqueProducts.values()].sort((a, b) =>
     String(a.name || "").localeCompare(String(b.name || ""))
   );
 
@@ -340,73 +677,92 @@ async function searchProducts() {
   matches.forEach(product => {
     const card = document.createElement("div");
     card.className = "card";
-    const photo = product.image_url && /^https:\/\//i.test(product.image_url)
-      ? `<img src="${escapeHTML(product.image_url)}" alt="" style="width:100%;height:130px;object-fit:contain">` : "";
-    card.innerHTML = `${photo}<button class="product-button"><div class="product-name">${escapeHTML(product.name)}</div><div class="muted">${escapeHTML(product.brand || "")}</div><div class="muted">${escapeHTML(product.model || "")}</div><div class="muted">View all shops and prices →</div></button>`;
+
+    const photo = product.image_url &&
+      /^https:\/\//i.test(product.image_url)
+      ? `<img src="${escapeHTML(product.image_url)}"
+          alt="" style="width:100%;height:130px;object-fit:contain">`
+      : "";
+
+    card.innerHTML = `
+      ${photo}
+      <button class="product-button">
+        <div class="product-name">${escapeHTML(product.name)}</div>
+        <div class="muted">${escapeHTML(product.brand || "")}</div>
+        <div class="muted">${escapeHTML(product.model || "")}</div>
+        <div class="muted">View all shops and prices →</div>
+      </button>
+    `;
+
     card.querySelector("button").onclick = () => loadShops(product);
     container.appendChild(card);
   });
 
-  showMessage(matches.length + (matches.length === 1
-    ? " matching product found. Select it to compare shops."
-    : " matching products found. Select one to compare shops."));
+  showMessage(
+    matches.length + (matches.length === 1
+      ? ' matching product found. Select it to compare shops.'
+      : ' matching products found. Select one to compare shops.')
+  );
 }
 
-/* UPDATED: Shop loading with diagnostic messages */
 async function loadShops(product) {
   selectedProduct = product;
   showShops();
+
   document.getElementById("product-heading").textContent = product.name;
+
   const container = document.getElementById("shops");
   container.innerHTML = "";
   showMessage("Comparing shop prices...");
 
-  console.log("BESTRATE DEBUG - Selected product:",product);
-  console.log("BESTRATE DEBUG - Product ID:",product.id);
-
-  const {data:listings,error} = await db.from("provider_listings")
-    .select("id,provider_id,original_price,bestrate_price,stock_quantity,is_available")
-    .eq("product_id",product.id)
-    .eq("is_available",true)
-    .gt("stock_quantity",0)
+  const { data: listings, error } = await publicDb
+    .from("provider_listings")
+    .select("id, provider_id, original_price, bestrate_price, stock_quantity, is_available")
+    .eq("product_id", product.id)
+    .eq("is_available", true)
+    .gt("stock_quantity", 0)
     .order("bestrate_price");
-
-  console.log("BESTRATE DEBUG - Listings:",listings);
-  console.log("BESTRATE DEBUG - Listing error:",error);
 
   if (error) {
     showMessage("Could not load shop prices: " + error.message);
     return;
   }
-  if (!listings || listings.length === 0) {
+
+  if (!listings.length) {
     showMessage("No shops currently have this product available.");
     return;
   }
 
   const providerIds = [...new Set(listings.map(item => item.provider_id))];
-  console.log("BESTRATE DEBUG - Provider IDs:",providerIds);
 
-  const {data:providers,error:providerError} = await db.from("providers")
-    .select("id,business_name,area,address")
-    .in("id",providerIds)
-    .eq("verification_status","verified");
-
-  console.log("BESTRATE DEBUG - Providers:",providers);
-  console.log("BESTRATE DEBUG - Provider error:",providerError);
+  const { data: providers, error: providerError } = await publicDb
+    .from("providers")
+    .select("id, business_name, area, address")
+    .in("id", providerIds)
+    .eq("verification_status", "verified");
 
   if (providerError) {
     showMessage("Could not load shop details: " + providerError.message);
     return;
   }
 
-  const providerMap = new Map((providers || []).map(provider => [provider.id,provider]));
-  const availableListings = listings.filter(item => providerMap.has(item.provider_id));
+  const providerMap = new Map(
+    providers.map(provider => [provider.id, provider])
+  );
+
+  const availableListings = listings.filter(
+    item => providerMap.has(item.provider_id)
+  );
 
   availableListings.forEach(listing => {
     const provider = providerMap.get(listing.provider_id);
-    const saving = Number(listing.original_price) - Number(listing.bestrate_price);
+
+    const saving = Number(listing.original_price) -
+                   Number(listing.bestrate_price);
+
     const card = document.createElement("div");
     card.className = "card";
+
     card.innerHTML = `
       <div class="product-name">${escapeHTML(provider.business_name)}</div>
       <div class="muted">${escapeHTML(provider.area || provider.address || "")}</div>
@@ -416,11 +772,17 @@ async function loadShops(product) {
       <div class="shop-price">₹${Number(listing.bestrate_price).toFixed(2)}</div>
       <div class="saving">You save ₹${saving.toFixed(2)}</div>
       <div class="muted">Available stock: ${listing.stock_quantity}</div>
+
       <label class="muted" for="qty-${listing.id}">Quantity</label>
-      <input class="quantity" id="qty-${listing.id}" type="number" min="1" max="${listing.stock_quantity}" value="1">
+      <input class="quantity" id="qty-${listing.id}"
+        type="number" min="1" max="${listing.stock_quantity}" value="1">
+
       <button class="reserve">Reserve Now</button>
     `;
-    card.querySelector(".reserve").onclick = () => reserveProduct(listing,card);
+
+    card.querySelector(".reserve").onclick =
+      () => reserveProduct(listing, card);
+
     container.appendChild(card);
   });
 
@@ -429,70 +791,151 @@ async function loadShops(product) {
     : "No verified shops currently have this product available.");
 }
 
+/* Reservation status display */
+
 function getStatusDetails(status) {
   const normalized = String(status || "").toLowerCase();
+
   const statusDetails = {
-    pending:{label:"PENDING",className:"status-pending",message:"Your reservation is waiting for shop confirmation."},
-    confirmed:{label:"CONFIRMED",className:"status-confirmed",message:"The shop has confirmed your reservation. Please visit the shop to collect your product."},
-    collected:{label:"COLLECTED",className:"status-collected",message:"Your product has been collected successfully. Thank you for shopping with BestRate!"},
-    rejected:{label:"REJECTED",className:"status-rejected",message:"The shop has rejected this reservation. Please choose another available shop."},
-    cancelled:{label:"CANCELLED",className:"status-cancelled",message:"You cancelled this reservation."}
+    pending: {
+      label: "PENDING",
+      className: "status-pending",
+      message: "Your reservation is waiting for shop confirmation."
+    },
+    confirmed: {
+      label: "CONFIRMED",
+      className: "status-confirmed",
+      message: "The shop has confirmed your reservation. Please visit the shop to collect your product."
+    },
+    collected: {
+      label: "COLLECTED",
+      className: "status-collected",
+      message: "Your product has been collected successfully. Thank you for shopping with BestRate!"
+    },
+    rejected: {
+      label: "REJECTED",
+      className: "status-rejected",
+      message: "The shop has rejected this reservation. Please choose another available shop."
+    },
+    cancelled: {
+      label: "CANCELLED",
+      className: "status-cancelled",
+      message: "You cancelled this reservation."
+    }
   };
+
   return statusDetails[normalized] || {
-    label:normalized.toUpperCase() || "UNKNOWN",
-    className:"status-unknown",
-    message:"Please contact the shop if you need more information."
+    label: normalized.toUpperCase() || "UNKNOWN",
+    className: "status-unknown",
+    message: "Please contact the shop if you need more information."
   };
 }
 
-function createProgressHTML(status,createdAt,confirmedAt,collectedAt,rejectedAt,cancelledAt) {
+/* Timeline with actual database timestamps */
+
+function createProgressHTML(status, createdAt, confirmedAt, collectedAt, rejectedAt, cancelledAt) {
   const normalized = String(status || "").toLowerCase();
-  const stages = [{label:"Reservation placed",time:formatDateTime(createdAt),completed:true}];
+
+  const stages = [
+    {
+      label: "Reservation placed",
+      time: formatDateTime(createdAt),
+      completed: true
+    }
+  ];
 
   if (normalized === "pending") {
     stages.push(
-      {label:"Waiting for shop confirmation",time:"Not confirmed yet",current:true},
-      {label:"Product collected",time:"Waiting for confirmation",future:true}
+      {
+        label: "Waiting for shop confirmation",
+        time: "Not confirmed yet",
+        current: true
+      },
+      {
+        label: "Product collected",
+        time: "Waiting for confirmation",
+        future: true
+      }
     );
   } else if (normalized === "confirmed") {
     stages.push(
-      {label:"Shop confirmed",time:formatDateTime(confirmedAt),completed:true},
-      {label:"Product collected",time:"Awaiting collection",current:true}
+      {
+        label: "Shop confirmed",
+        time: formatDateTime(confirmedAt),
+        completed: true
+      },
+      {
+        label: "Product collected",
+        time: "Awaiting collection",
+        current: true
+      }
     );
   } else if (normalized === "collected") {
     stages.push(
-      {label:"Shop confirmed",time:formatDateTime(confirmedAt),completed:true},
-      {label:"Product collected",time:formatDateTime(collectedAt),completed:true}
+      {
+        label: "Shop confirmed",
+        time: formatDateTime(confirmedAt),
+        completed: true
+      },
+      {
+        label: "Product collected",
+        time: formatDateTime(collectedAt),
+        completed: true
+      }
     );
   } else if (normalized === "cancelled") {
-    stages.push({label:"Reservation cancelled",time:formatDateTime(cancelledAt),completed:true});
+    stages.push({
+      label: "Reservation cancelled",
+      time: formatDateTime(cancelledAt),
+      completed: true
+    });
   } else if (normalized === "rejected") {
-    stages.push({label:"Reservation rejected by shop",time:formatDateTime(rejectedAt),completed:true});
+    stages.push({
+      label: "Reservation rejected by shop",
+      time: formatDateTime(rejectedAt),
+      completed: true
+    });
   } else {
-    stages.push({label:"Current status: " + (normalized.toUpperCase() || "UNKNOWN"),time:"Further status information unavailable",current:true});
+    stages.push({
+      label: "Current status: " + (normalized.toUpperCase() || "UNKNOWN"),
+      time: "Further status information unavailable",
+      current: true
+    });
   }
 
-  return `<div class="progress-section">
-    <div class="progress-title">Order Status Timeline</div>
-    ${stages.map(stage => {
-      let className = "future";
-      if (stage.completed) className = "completed";
-      else if (stage.current) className = "current";
-      return `<div class="progress-step ${className}">
-        <span class="progress-dot"></span>
-        <div class="progress-content">
-          <div class="progress-label">${escapeHTML(stage.label)}</div>
-          <span class="progress-time">${escapeHTML(stage.time)}</span>
-        </div>
-      </div>`;
-    }).join("")}
-  </div>`;
+  return `
+    <div class="progress-section">
+      <div class="progress-title">Order Status Timeline</div>
+
+      ${stages.map(stage => {
+        let className = "future";
+
+        if (stage.completed) {
+          className = "completed";
+        } else if (stage.current) {
+          className = "current";
+        }
+
+        return `
+          <div class="progress-step ${className}">
+            <span class="progress-dot"></span>
+            <div class="progress-content">
+              <div class="progress-label">${escapeHTML(stage.label)}</div>
+              <span class="progress-time">${escapeHTML(stage.time)}</span>
+            </div>
+          </div>
+        `;
+      }).join("")}
+    </div>
+  `;
 }
 
 async function loadMyReservations() {
   if (!currentUser) {
-    showAuthMessage("Please log in first."); return;
+    showAuthMessage("Please log in first.");
+    return;
   }
+
   document.getElementById("home").hidden = true;
   document.getElementById("products-section").hidden = true;
   document.getElementById("shops-section").hidden = true;
@@ -501,76 +944,139 @@ async function loadMyReservations() {
   const container = document.getElementById("my-reservations");
   container.innerHTML = "<p>Loading your reservations...</p>";
 
-  const {data:orders,error} = await db.from("reservations")
-    .select("id,product_id,provider_id,quantity,original_unit_price,bestrate_unit_price,total_amount,status,created_at,confirmed_at,collected_at,rejected_at,cancelled_at")
-    .order("created_at",{ascending:false});
+  const { data: orders, error } = await db
+    .from("reservations")
+    .select("id, product_id, provider_id, quantity, original_unit_price, bestrate_unit_price, total_amount, status, created_at, confirmed_at, collected_at, rejected_at, cancelled_at")
+    .order("created_at", { ascending: false });
 
   if (error) {
-    container.textContent = "Could not load reservations: " + error.message; return;
+    container.textContent = "Could not load reservations: " + error.message;
+    return;
   }
+
   if (!orders.length) {
-    container.innerHTML = "<p>You have no reservations yet.</p>"; return;
+    container.innerHTML = "<p>You have no reservations yet.</p>";
+    return;
   }
 
   const productIds = [...new Set(orders.map(o => o.product_id))];
   const providerIds = [...new Set(orders.map(o => o.provider_id))];
 
-  const [productsResult,providersResult] = await Promise.all([
-    db.from("products").select("id,name").in("id",productIds),
-    db.from("providers").select("id,business_name").in("id",providerIds)
+  const [productsResult, providersResult] = await Promise.all([
+    publicDb.from("products").select("id, name").in("id", productIds),
+    publicDb.from("providers").select("id, business_name").in("id", providerIds)
   ]);
 
   if (productsResult.error || providersResult.error) {
-    container.textContent = "Could not load product or shop details."; return;
+    container.textContent = "Could not load product or shop details.";
+    return;
   }
 
-  const productMap = new Map(productsResult.data.map(p => [p.id,p.name]));
-  const providerMap = new Map(providersResult.data.map(p => [p.id,p.business_name]));
+  const productMap = new Map(
+    productsResult.data.map(p => [p.id, p.name])
+  );
+
+  const providerMap = new Map(
+    providersResult.data.map(p => [p.id, p.business_name])
+  );
+
   container.innerHTML = "";
 
   orders.forEach(order => {
     const card = document.createElement("div");
     card.className = "card reservation-card";
+
     const date = formatDateTime(order.created_at);
     const statusInfo = getStatusDetails(order.status);
     const normalizedStatus = String(order.status || "").toLowerCase();
 
     card.innerHTML = `
-      <div class="product-name">${escapeHTML(productMap.get(order.product_id) || "Product")}</div>
-      <p class="muted">Shop: ${escapeHTML(providerMap.get(order.provider_id) || "Shop")}</p>
+      <div class="product-name">
+        ${escapeHTML(productMap.get(order.product_id) || "Product")}
+      </div>
+
+      <p class="muted">
+        Shop: ${escapeHTML(providerMap.get(order.provider_id) || "Shop")}
+      </p>
+
       <p>Quantity: ${Number(order.quantity)}</p>
-      <p>Original Price: ₹${Number(order.original_unit_price).toFixed(2)}</p>
-      <p>BestRate Price: ₹${Number(order.bestrate_unit_price).toFixed(2)}</p>
-      <p><strong>Total: ₹${Number(order.total_amount).toFixed(2)}</strong></p>
-      <p>Order Status: <span class="status-badge ${statusInfo.className}">${escapeHTML(statusInfo.label)}</span></p>
-      <p class="muted">Order date and time: ${escapeHTML(date)}</p>
-      <p class="status-message">${escapeHTML(statusInfo.message)}</p>
-      ${createProgressHTML(normalizedStatus,order.created_at,order.confirmed_at,order.collected_at,order.rejected_at,order.cancelled_at)}
-      ${normalizedStatus === "pending" ? '<button class="secondary-button cancel-reservation">Cancel Reservation</button>' : ''}
+
+      <p>
+        Original Price:
+        ₹${Number(order.original_unit_price).toFixed(2)}
+      </p>
+
+      <p>
+        BestRate Price:
+        ₹${Number(order.bestrate_unit_price).toFixed(2)}
+      </p>
+
+      <p>
+        <strong>Total: ₹${Number(order.total_amount).toFixed(2)}</strong>
+      </p>
+
+      <p>
+        Order Status:
+        <span class="status-badge ${statusInfo.className}">
+          ${escapeHTML(statusInfo.label)}
+        </span>
+      </p>
+
+      <p class="muted">
+        Order date and time: ${escapeHTML(date)}
+      </p>
+
+      <p class="status-message">
+        ${escapeHTML(statusInfo.message)}
+      </p>
+
+      ${createProgressHTML(
+        normalizedStatus,
+        order.created_at,
+        order.confirmed_at,
+        order.collected_at,
+        order.rejected_at,
+        order.cancelled_at
+      )}
+
+      ${
+        normalizedStatus === "pending"
+          ? '<button class="secondary-button cancel-reservation">Cancel Reservation</button>'
+          : ''
+      }
     `;
 
     const cancelButton = card.querySelector(".cancel-reservation");
+
     if (cancelButton) {
-      cancelButton.addEventListener("click",() => cancelReservation(order.id,cancelButton));
+      cancelButton.addEventListener("click", () => {
+        cancelReservation(order.id, cancelButton);
+      });
     }
+
     container.appendChild(card);
   });
 }
 
-async function cancelReservation(orderId,button) {
+async function cancelReservation(orderId, button) {
   if (!currentUser) {
-    showAuthMessage("Please log in first."); return;
+    showAuthMessage("Please log in first.");
+    return;
   }
-  if (!confirm("Are you sure you want to cancel this reservation?")) return;
+
+  if (!confirm("Are you sure you want to cancel this reservation?")) {
+    return;
+  }
 
   button.disabled = true;
   button.textContent = "Cancelling...";
 
-  const {data,error} = await db.from("reservations")
-    .update({status:"cancelled"})
-    .eq("id",orderId)
-    .eq("customer_id",currentUser.id)
-    .eq("status","pending")
+  const { data, error } = await db
+    .from("reservations")
+    .update({ status: "cancelled" })
+    .eq("id", orderId)
+    .eq("customer_id", currentUser.id)
+    .eq("status", "pending")
     .select("id")
     .maybeSingle();
 
@@ -580,40 +1086,66 @@ async function cancelReservation(orderId,button) {
     button.textContent = "Cancel Reservation";
     return;
   }
+
   if (!data) {
-    showMessage("Reservation could not be cancelled. Please refresh and check its status.");
-    await loadMyReservations(); return;
+    showMessage(
+      "Reservation could not be cancelled. Please refresh and check its status."
+    );
+    await loadMyReservations();
+    return;
   }
+
   showMessage("Reservation cancelled successfully!");
   await loadMyReservations();
 }
 
-async function reserveProduct(listing,card) {
+async function reserveProduct(listing, card) {
   if (!currentUser) {
     showAuthMessage("Please log in before making a reservation.");
-    document.querySelector(".auth-card").scrollIntoView({behavior:"smooth"});
+
+    document.querySelector(".auth-card").scrollIntoView({
+      behavior: "smooth"
+    });
+
     return;
   }
+
   const quantityInput = card.querySelector(".quantity");
   const quantity = Number(quantityInput.value);
-  if (!Number.isInteger(quantity) || quantity < 1 || quantity > Number(listing.stock_quantity)) {
-    showMessage("Please enter a valid quantity within available stock."); return;
+
+  if (!Number.isInteger(quantity) ||
+      quantity < 1 ||
+      quantity > Number(listing.stock_quantity)) {
+    showMessage("Please enter a valid quantity within available stock.");
+    return;
   }
+
   const button = card.querySelector(".reserve");
+
   if (button.disabled) return;
 
   button.disabled = true;
   button.textContent = "Processing reservation...";
 
   try {
-    const {data,error} = await db.rpc("create_bestrate_reservation",{
-      p_listing_id:listing.id,
-      p_quantity:quantity,
-      p_customer_note:null
-    });
+    const { data, error } = await db.rpc(
+      "create_bestrate_reservation",
+      {
+        p_listing_id: listing.id,
+        p_quantity: quantity,
+        p_customer_note: null
+      }
+    );
+
     if (error) throw error;
+
     await loadShops(selectedProduct);
-    showMessage("Reservation successful! Reference: " + data + ". Your order is pending shop confirmation.");
+
+    showMessage(
+      "Reservation successful! Reference: " + data +
+      ". Your order is pending shop confirmation."
+    );
+
   } catch (error) {
     showMessage("Reservation failed: " + error.message);
     button.disabled = false;
@@ -622,7 +1154,8 @@ async function reserveProduct(listing,card) {
 }
 
 async function initializeApp() {
-  const {data,error} = await db.auth.getSession();
+  const { data, error } = await db.auth.getSession();
+
   if (error) {
     showAuthMessage("Could not check login: " + error.message);
   } else {
@@ -630,7 +1163,7 @@ async function initializeApp() {
     renderAuth();
   }
 
-  db.auth.onAuthStateChange((_event,session) => {
+  db.auth.onAuthStateChange((_event, session) => {
     currentUser = session?.user || null;
     renderAuth();
   });
@@ -640,6 +1173,6 @@ async function initializeApp() {
 
 initializeApp();
 </script>
+
 </body>
 </html>
-```
