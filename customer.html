@@ -119,6 +119,33 @@ button:disabled { opacity: .6; cursor: wait; }
 .old-price { color: #777; text-decoration: line-through; }
 .saving { color: #087443; font-weight: bold; }
 
+.comparison-summary {
+  margin: 12px 0 16px;
+  padding: 13px 15px;
+  border: 1px solid #b7d8c4;
+  border-radius: 9px;
+  background: #eef8f1;
+  color: #145c39;
+  font-weight: bold;
+  line-height: 1.45;
+}
+
+.lowest-price-card {
+  border: 2px solid #16834f;
+  box-shadow: 0 3px 12px #16834f20;
+}
+
+.best-price-badge {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: #176b45;
+  color: white;
+  font-size: 12px;
+  font-weight: bold;
+}
+
 .reserve {
   background: #123d70;
   color: white;
@@ -333,6 +360,7 @@ footer {
     <button class="back" onclick="showProducts()">← Products</button>
     <h2 id="product-heading">Available Shops</h2>
     <p class="muted">Compare prices from participating shops.</p>
+    <div id="comparison-summary" class="comparison-summary" hidden></div>
     <div id="shops" class="grid"></div>
   </section>
 
@@ -739,7 +767,10 @@ async function loadShops(product) {
   document.getElementById("product-heading").textContent = product.name;
 
   const container = document.getElementById("shops");
+  const comparisonSummary = document.getElementById("comparison-summary");
   container.innerHTML = "";
+  comparisonSummary.textContent = "";
+  comparisonSummary.hidden = true;
   showMessage("Comparing shop prices...");
 
   const { data: listings, error } = await publicDb
@@ -781,16 +812,53 @@ async function loadShops(product) {
     item => providerMap.has(item.provider_id)
   );
 
+  const lowestPrice = availableListings.length
+    ? Math.min(...availableListings.map(item => Number(item.bestrate_price)))
+    : null;
+
+  if (availableListings.length) {
+    const lowestListings = availableListings.filter(
+      item => Math.abs(Number(item.bestrate_price) - lowestPrice) < 0.005
+    );
+    const nextHigherPrice = availableListings
+      .map(item => Number(item.bestrate_price))
+      .filter(price => price > lowestPrice + 0.005)
+      .sort((a, b) => a - b)[0];
+
+    let summaryText = `Lowest price: ₹${lowestPrice.toFixed(2)}`;
+    if (lowestListings.length > 1) {
+      summaryText += ` — shared by ${lowestListings.length} shops.`;
+    } else {
+      const lowestProvider = providerMap.get(lowestListings[0].provider_id);
+      summaryText += ` at ${lowestProvider.business_name}.`;
+    }
+
+    if (nextHigherPrice !== undefined) {
+      summaryText += ` Save ₹${(nextHigherPrice - lowestPrice).toFixed(2)} compared with the next higher shop price.`;
+    } else if (availableListings.length === 1) {
+      summaryText += " This is the only shop currently offering this product.";
+    } else {
+      summaryText += " All available shops have the same lowest price.";
+    }
+
+    comparisonSummary.textContent = summaryText;
+    comparisonSummary.hidden = false;
+  }
+
   availableListings.forEach(listing => {
     const provider = providerMap.get(listing.provider_id);
 
     const saving = Number(listing.original_price) -
                    Number(listing.bestrate_price);
 
+    const isLowestPrice =
+      Math.abs(Number(listing.bestrate_price) - lowestPrice) < 0.005;
+
     const card = document.createElement("div");
-    card.className = "card";
+    card.className = isLowestPrice ? "card lowest-price-card" : "card";
 
     card.innerHTML = `
+      ${isLowestPrice ? '<div class="best-price-badge">LOWEST PRICE</div>' : ''}
       <div class="product-name">${escapeHTML(provider.business_name)}</div>
       <div class="muted">${escapeHTML(provider.area || provider.address || "")}</div>
       <div class="muted">Original Price</div>
